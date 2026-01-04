@@ -3,17 +3,17 @@
 // ==========================================================================
 
 document.addEventListener('DOMContentLoaded', function() {
-    // 1. Initialize Core Components (removed initializeTheme)
+    // 1. Initialize Core Components
     initializePreloader();
     initializeNavigation();
     initializeHero();
     initializeStats();
     initializeGallery();
-    initializeTourJournal();
     initializeBackToTop();
     initializeAnimations();
     initializeParticles();
     initializeClickableImages();
+    initializeJournalGallery(); // New function for journal gallery
 
     // 2. Add Event Listeners
     setupEventListeners();
@@ -53,8 +53,6 @@ function initializePreloader() {
         }
     }, 100);
 }
-
-// Removed initializeTheme function entirely
 
 function initializeNavigation() {
     const navbar = document.querySelector('.navbar');
@@ -312,12 +310,12 @@ function initializeClickableImages() {
             
             // Create custom data for lightbox
             const customData = {
-                id: 'about-' + Date.now(),
+                id: 'custom-' + Date.now(),
                 image: `images/${imageSrc}`,
                 title: title,
                 description: description,
-                category: ['about-me'],
-                date: 'Personal Photo'
+                category: ['custom'],
+                date: 'Click to view details'
             };
             
             // Open lightbox with this image
@@ -354,7 +352,7 @@ function openLightboxWithCustomData(data) {
         lightboxTitle.textContent = data.title;
         lightboxDesc.textContent = data.description;
         lightboxDate.textContent = data.date;
-        lightboxCategory.textContent = 'About Me';
+        lightboxCategory.textContent = data.category[0] || 'Custom';
         
         // Hide navigation buttons for single image
         lightbox.querySelectorAll('.lightbox-nav').forEach(nav => nav.style.display = 'none');
@@ -375,6 +373,147 @@ function openLightboxWithCustomData(data) {
         document.body.style.overflow = '';
         lightbox.querySelectorAll('.lightbox-nav').forEach(nav => nav.style.display = 'flex');
     };
+}
+
+function initializeJournalGallery() {
+    const journalPages = document.querySelectorAll('.journal-page-card');
+    const lightbox = document.getElementById('lightbox');
+    
+    if (!journalPages.length || !lightbox) return;
+    
+    // Journal page data
+// Journal page data - Updated to match your actual image paths
+const journalData = [
+    {
+        id: 1,
+        image: 'images/gallery/journal/tj2.jpg',  // Changed from 'images/journal/journal1.jpg'
+        title: 'Journal Page 1 - WorldTech Solutions',
+        description: 'First day at WorldTech Information Solutions - Enterprise infrastructure insights',
+        category: ['journal', 'day1'],
+        date: 'November 19, 2025'
+    },
+    {
+        id: 2,
+        image: 'images/gallery/journal/tj3.jpg',  // Changed from 'images/journal/journal2.jpg'
+        title: 'Journal Page 2 - RIVAN IT Cebu',
+        description: 'Second day at RIVAN IT Cebu - Networking and certification training',
+        category: ['journal', 'day2'],
+        date: 'November 20, 2025'
+    },
+    {
+        id: 3,
+        image: 'images/gallery/journal/tj4.jpg',  // Changed from 'images/journal/journal3.jpg'
+        title: 'Journal Page 3 - CodeChum',
+        description: 'CodeChum platform visit - Programming education insights',
+        category: ['journal', 'day2'],
+        date: 'November 20, 2025'
+    },
+    {
+        id: 4,
+        image: 'images/gallery/journal/tj5.jpg',  // Changed from 'images/journal/journal4.jpg'
+        title: 'Journal Page 4 - MATA Technologies',
+        description: 'MATA Technologies visit - VR and digital solutions',
+        category: ['journal', 'day3'],
+        date: 'November 21, 2025'
+    },
+    {
+        id: 5,
+        image: 'images/gallery/journal/tj6.jpg',  // Changed from 'images/journal/journal5.jpg'
+        title: 'Journal Page 5 - Tagbilaran 911',
+        description: 'Tagbilaran 911 visit - Emergency response technology',
+        category: ['journal', 'day4'],
+        date: 'November 22, 2025'
+    },
+    {
+        id: 6,
+        image: 'images/gallery/journal/tj7.jpg',  // Changed from 'images/journal/journal6.jpg'
+        title: 'Journal Page 6 - Impression Sheet',
+        description: 'Impression Sheet',
+        category: ['journal', 'cultural'],
+        date: 'November 22, 2025'
+    }
+];
+    
+    let currentJournalIndex = 0;
+    
+    // Add click events to journal pages
+    journalPages.forEach((page, index) => {
+        page.addEventListener('click', () => openJournalLightbox(index));
+    });
+    
+    function openJournalLightbox(index) {
+        currentJournalIndex = index;
+        updateJournalLightboxContent();
+        lightbox.classList.add('active');
+        document.body.style.overflow = 'hidden';
+        
+        // Show navigation buttons for journal
+        lightbox.querySelectorAll('.lightbox-nav').forEach(nav => nav.style.display = 'flex');
+    }
+    
+    function updateJournalLightboxContent() {
+        const item = journalData[currentJournalIndex];
+        if (!item) return;
+        
+        const lightboxImage = lightbox.querySelector('.lightbox-image');
+        const lightboxTitle = lightbox.querySelector('.lightbox-title');
+        const lightboxDesc = lightbox.querySelector('.lightbox-description');
+        const lightboxDate = lightbox.querySelector('.lightbox-date');
+        const lightboxCategory = lightbox.querySelector('.lightbox-category');
+        
+        // Fade out current content
+        lightboxImage.style.opacity = '0';
+        
+        setTimeout(() => {
+            lightboxImage.src = item.image;
+            lightboxImage.alt = item.title;
+            lightboxTitle.textContent = item.title;
+            lightboxDesc.textContent = item.description;
+            lightboxDate.textContent = item.date;
+            lightboxCategory.textContent = 'Journal Page ' + (currentJournalIndex + 1);
+            
+            // Fade in new content
+            setTimeout(() => {
+                lightboxImage.style.opacity = '1';
+            }, 50);
+        }, 300);
+    }
+    
+    function closeJournalLightbox() {
+        lightbox.classList.remove('active');
+        document.body.style.overflow = '';
+        currentJournalIndex = 0;
+    }
+    
+    function nextJournalPage() {
+        currentJournalIndex = (currentJournalIndex + 1) % journalData.length;
+        updateJournalLightboxContent();
+    }
+    
+    function prevJournalPage() {
+        currentJournalIndex = (currentJournalIndex - 1 + journalData.length) % journalData.length;
+        updateJournalLightboxContent();
+    }
+    
+    // Lightbox navigation for journal
+    const nextBtn = lightbox.querySelector('.lightbox-nav.next');
+    const prevBtn = lightbox.querySelector('.lightbox-nav.prev');
+    const closeBtn = lightbox.querySelector('.lightbox-close');
+    
+    if (nextBtn && prevBtn && closeBtn) {
+        nextBtn.addEventListener('click', nextJournalPage);
+        prevBtn.addEventListener('click', prevJournalPage);
+        closeBtn.addEventListener('click', closeJournalLightbox);
+    }
+    
+    // Keyboard navigation for journal
+    document.addEventListener('keydown', function(e) {
+        if (!lightbox.classList.contains('active')) return;
+        
+        if (e.key === 'Escape') closeJournalLightbox();
+        if (e.key === 'ArrowRight') nextJournalPage();
+        if (e.key === 'ArrowLeft') prevJournalPage();
+    });
 }
 
 function initializeGallery() {
@@ -686,76 +825,6 @@ function initializeGallery() {
     renderGallery(galleryData);
 }
 
-function initializeTourJournal() {
-    const journalScroll = document.querySelector('.journal-scroll');
-    const journalTrack = document.querySelector('.journal-track');
-    const journalCards = document.querySelectorAll('.journal-card');
-    const journalDots = document.querySelectorAll('.journal-dot');
-    const prevJournalBtn = document.querySelector('.prev-journal');
-    const nextJournalBtn = document.querySelector('.next-journal');
-    
-    if (!journalScroll || !journalTrack || !journalCards.length) return;
-    
-    let currentCompanyIndex = 0;
-    const cardWidth = journalCards[0].offsetWidth + parseInt(getComputedStyle(journalTrack).gap);
-    
-    function scrollToCompany(index) {
-        currentCompanyIndex = index;
-        
-        // Update active dot
-        journalDots.forEach(dot => dot.classList.remove('active'));
-        journalDots[index].classList.add('active');
-        
-        // Scroll to card
-        journalScroll.scrollTo({
-            left: index * cardWidth,
-            behavior: 'smooth'
-        });
-    }
-    
-    // Journal dot click events
-    journalDots.forEach((dot, index) => {
-        dot.addEventListener('click', () => scrollToCompany(index));
-    });
-    
-    // Navigation buttons
-    prevJournalBtn?.addEventListener('click', () => {
-        let newIndex = currentCompanyIndex - 1;
-        if (newIndex < 0) newIndex = journalCards.length - 1;
-        scrollToCompany(newIndex);
-    });
-    
-    nextJournalBtn?.addEventListener('click', () => {
-        let newIndex = currentCompanyIndex + 1;
-        if (newIndex >= journalCards.length) newIndex = 0;
-        scrollToCompany(newIndex);
-    });
-    
-    // Keyboard navigation
-    document.addEventListener('keydown', function(e) {
-        const journalSection = document.getElementById('tour-journal');
-        const rect = journalSection.getBoundingClientRect();
-        
-        // Only handle journal navigation when journal section is in view
-        if (rect.top < window.innerHeight && rect.bottom > 0) {
-            if (e.key === 'ArrowLeft') prevJournalBtn?.click();
-            if (e.key === 'ArrowRight') nextJournalBtn?.click();
-        }
-    });
-    
-    // Auto-scroll on track scroll
-    journalScroll.addEventListener('scroll', function() {
-        const scrollPosition = journalScroll.scrollLeft;
-        const index = Math.round(scrollPosition / cardWidth);
-        
-        if (index >= 0 && index < journalCards.length && index !== currentCompanyIndex) {
-            currentCompanyIndex = index;
-            journalDots.forEach(dot => dot.classList.remove('active'));
-            journalDots[index].classList.add('active');
-        }
-    });
-}
-
 function initializeBackToTop() {
     const backToTopBtn = document.getElementById('backToTop');
     
@@ -798,7 +867,7 @@ function initializeAnimations() {
     });
     
     // Observe elements for animation
-    document.querySelectorAll('.feature-card, .gallery-item, .journal-card, .certificate-card').forEach((el, index) => {
+    document.querySelectorAll('.feature-card, .gallery-item, .journal-page-card, .certificate-card').forEach((el, index) => {
         el.style.opacity = '0';
         el.style.transform = 'translateY(20px)';
         el.style.transition = 'all 0.6s ease';
@@ -863,7 +932,7 @@ function setupEventListeners() {
     // Window resize events
     window.addEventListener('resize', debounce(handleResize, 250));
     
-    // Keyboard shortcuts (removed theme toggle shortcut)
+    // Keyboard shortcuts
     document.addEventListener('keydown', handleKeyboardShortcuts);
     
     // Click outside to close mobile menu
@@ -888,8 +957,6 @@ function handleResize() {
 }
 
 function handleKeyboardShortcuts(e) {
-    // Removed theme toggle shortcut (Ctrl/Cmd + T)
-    
     // Escape to close lightbox/mobile menu
     if (e.key === 'Escape') {
         const lightbox = document.getElementById('lightbox');
@@ -969,7 +1036,7 @@ function updateResponsiveElements() {
     }
 }
 
-// Export functions for debugging (optional) - removed initializeTheme
+// Export functions for debugging (optional)
 if (typeof window !== 'undefined') {
     window.portfolio = {
         initializePreloader,
@@ -977,10 +1044,10 @@ if (typeof window !== 'undefined') {
         initializeHero,
         initializeStats,
         initializeGallery,
-        initializeTourJournal,
         initializeBackToTop,
         initializeAnimations,
         initializeParticles,
-        initializeClickableImages
+        initializeClickableImages,
+        initializeJournalGallery
     };
 }
