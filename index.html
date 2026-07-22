@@ -4,262 +4,160 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Jimwel Alferez | Portfolio</title>
+    <script>
+        (function () {
+            try {
+                if (localStorage.getItem('theme') === 'dark') {
+                    document.documentElement.setAttribute('data-theme', 'dark');
+                }
+            } catch (e) {}
+        })();
+    </script>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800;900&family=Montserrat:wght@700;800;900&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Geist:wght@300;400;500;600&family=Geist+Mono:wght@400;500&family=Pixelify+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="style.css">
     <link rel="icon" type="image/x-icon" href="images/favicon.ico">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/devicons/devicon@latest/devicon.min.css">
 </head>
 <body>
-    <!-- Preloader -->
-    <div class="preloader">
-        <div class="preloader-content">
-            <div class="preloader-logo">
-                <i class="fas fa-graduation-cap"></i>
-                <span>Jimwel Alferez</span>
-            </div>
-            <div class="preloader-progress">
-                <div class="progress-bar"></div>
-                <div class="progress-text">Loading Portfolio...</div>
-            </div>
-        </div>
-    </div>
-
     <!-- Navigation -->
     <nav class="navbar">
         <div class="nav-container">
-            <div class="logo">
+            <a href="#home" class="logo">
                 <div class="logo-icon">
                     <i class="fas fa-graduation-cap"></i>
                 </div>
-                <div class="logo-text">
-                    <span class="logo-name">Jimwel</span>
-                    <span class="logo-surname">Alferez</span>
-                </div>
-            </div>
-            
+                <span class="logo-text">jimwel alferez</span>
+            </a>
+
             <div class="nav-wrapper">
                 <ul class="nav-menu">
-                    <li><a href="#home" class="nav-link active"><span>Home</span><div class="nav-indicator"></div></a></li>
-                    <li><a href="#about-me" class="nav-link"><span>About Me</span><div class="nav-indicator"></div></a></li>
-                    <li><a href="#gallery" class="nav-link"><span>Gallery</span><div class="nav-indicator"></div></a></li>
-                    <li><a href="#tour-journal" class="nav-link"><span>Tour Journal</span><div class="nav-indicator"></div></a></li>
-                    <li><a href="#certificate" class="nav-link"><span>Certificate</span><div class="nav-indicator"></div></a></li>
+                    <li><a href="#about-me" class="nav-link">about</a></li>
+                    <li><a href="#tech-stack" class="nav-link">stack</a></li>
+                    <li><a href="#gallery" class="nav-link">gallery</a></li>
+                    <li><a href="#tour-journal" class="nav-link">journal</a></li>
+                    <li><a href="#certificate" class="nav-link">certificates</a></li>
                 </ul>
             </div>
-            
-            <button class="mobile-toggle" id="mobileToggle">
-                <span></span>
-                <span></span>
-                <span></span>
-            </button>
+
+            <div class="nav-actions">
+                <button class="theme-toggle" id="themeToggle" aria-label="Toggle dark mode">
+                    <i class="fas fa-moon"></i>
+                </button>
+                <button class="mobile-toggle" id="mobileToggle" aria-label="Open menu">
+                    <span></span>
+                    <span></span>
+                    <span></span>
+                </button>
+            </div>
         </div>
     </nav>
 
-    <!-- Hero Section -->
+    <!-- Hero -->
     <section class="hero" id="home">
-        <canvas id="heroCanvas"></canvas>
-        
-        <div class="hero-overlay">
-            <div class="gradient-overlay"></div>
-            <div class="noise-overlay"></div>
-        </div>
-        
-        <div class="hero-content">
-            <div class="hero-badge animate__animated animate__fadeInDown">
-                <i class="fas fa-star"></i>
-                <span>IT Student & UI/UX Designer</span>
-            </div>
-            
-            <h1 class="hero-title">
-                <span class="title-line animate__animated animate__fadeInUp animate__delay-2s">
-                    Personal Portfolio <span class="pulse-dot">•</span>
-                </span>
-            </h1>
-            
-            <p class="hero-subtitle animate__animated animate__fadeInUp animate__delay-3s">
-              "3rd Year IT Student | Learning Today, Building Tomorrow"
+        <div class="container">
+            <h1 class="hero-name">jimwel alferez</h1>
+
+            <p class="hero-intro">
+                I'm a 3rd year Information Technology student at Holy Cross of Davao College,
+                focused on UI/UX design and database systems.
             </p>
-            
-            <div class="hero-stats animate__animated animate__fadeInUp animate__delay-4s">
-                <div class="stat-grid">
-                    <div class="stat-card">
-                        <div class="stat-icon">
-                            <i class="fas fa-calendar-alt"></i>
-                        </div>
-                        <div class="stat-content">
-                            <h3 class="stat-number" data-count="3">0</h3>
-                            <p class="stat-label">Years</p>
-                        </div>
-                    </div>
-                    
-                    <div class="stat-card">
-                        <div class="stat-icon">
-                            <i class="fas fa-images"></i>
-                        </div>
-                        <div class="stat-content">
-                            <h3 class="stat-number" data-count="100" data-suffix="+">0</h3>
-                            <p class="stat-label">Captures</p>
-                        </div>
-                    </div>
-                    
-                    <div class="stat-card">
-                         <div class="stat-icon">
-                              <i class="fas fa-infinity"></i>
-                         </div>
-                         <div class="stat-content">
-                             <h3 class="stat-number infinite">∞</h3>
-                             <p class="stat-label">Memories</p>
-                        </div>
-                    </div>
-                    
-                    <div class="stat-card">
-                        <div class="stat-icon">
-                            <i class="fas fa-lightbulb"></i>
-                        </div>
-                        <div class="stat-content">
-                            <h3 class="stat-number" data-count="100" data-suffix="+">0</h3>
-                            <p class="stat-label">Learnings</p>
-                        </div>
-                    </div>
+            <p class="hero-intro hero-intro-secondary">
+                Learning today, building tomorrow — I love turning ideas into clean,
+                usable interfaces backed by solid data.
+            </p>
+
+            <div class="hero-links">
+                <a href="https://github.com/jimwelalferez" target="_blank" rel="noopener">github <span class="arrow">&#8599;</span></a>
+                <a href="https://www.facebook.com/oxy.bordz/" target="_blank" rel="noopener">facebook <span class="arrow">&#8599;</span></a>
+                <a href="https://www.instagram.com/scarzd.oseee/?hl=en" target="_blank" rel="noopener">instagram <span class="arrow">&#8599;</span></a>
+                <a href="mailto:jimwel.alferez@hcdc.edu.ph">email</a>
+            </div>
+
+            <div class="hero-actions">
+                <button class="typing-trigger" id="typingTrigger">
+                    <span>typing test</span>
+                    <span class="kbd-hint"><kbd>alt</kbd><kbd>t</kbd></span>
+                </button>
+                <button class="btn-download" onclick="generateCV(this)">
+                    <i class="fas fa-download"></i>
+                    <span>download cv</span>
+                </button>
+            </div>
+
+            <div class="hero-stats">
+                <div class="stat">
+                    <span class="stat-number">3 yrs</span>
+                    <span class="stat-label">STUDYING</span>
                 </div>
-            </div>
-            
-            <div class="hero-actions animate__animated animate__fadeInUp animate__delay-5s">
-                <a href="#gallery" class="btn-primary">
-                    <span>View Gallery</span>
-                    <i class="fas fa-images"></i>
-                </a>
-                <a href="#tour-journal" class="btn-secondary">
-                    <i class="fas fa-book"></i>
-                    <span>View Journal</span>
-                </a>
-            </div>
-        </div>
-        
-        <div class="scroll-indicator">
-            <div class="scroll-text">Scroll to explore</div>
-            <div class="scroll-arrow">
-                <i class="fas fa-chevron-down"></i>
+                <div class="stat">
+                    <span class="stat-number">100+</span>
+                    <span class="stat-label">CAPTURES</span>
+                </div>
+                <div class="stat">
+                    <span class="stat-number">&infin;</span>
+                    <span class="stat-label">MEMORIES</span>
+                </div>
+                <div class="stat">
+                    <span class="stat-number">100+</span>
+                    <span class="stat-label">LEARNINGS</span>
+                </div>
             </div>
         </div>
     </section>
 
-    <!-- About Me Section -->
+    <!-- 01 — About -->
     <section id="about-me" class="section">
         <div class="container">
             <div class="section-header">
-                <h2 class="section-title">About Me</h2>
-                <p class="section-subtitle">IT Student specializing in UI/UX Design and Database Systems</p>
+                <h2 class="section-title">&mdash; About</h2>
             </div>
-            
+
             <div class="about-grid">
                 <div class="about-content">
-                    <div class="about-intro">
-                        <h3 class="about-name">Jimwel <span class="name-highlight">Alferez</span></h3>
-                        <div class="about-tags">
-                            <span class="tag">3rd Year IT Student</span>
-                            <span class="tag">UI/UX Designer</span>
-                            <span class="tag">Database Specialist</span>
-                        </div>
-                        <p class="about-description">
-                            Passionate Information Technology student at Holy Cross of Davao College with expertise in creating intuitive user experiences and robust database solutions. This educational tour represents the perfect intersection of technology, culture, and hands-on learning.
-                        </p>
+                    <div class="about-tags">
+                        <span class="tag">3rd Year IT Student</span>
+                        <span class="tag">UI/UX Designer</span>
+                        <span class="tag">Database Specialist</span>
                     </div>
-                    
+                    <p class="about-description">
+                        Passionate Information Technology student at Holy Cross of Davao College
+                        with expertise in creating intuitive user experiences and robust database
+                        solutions. This portfolio also documents my educational tour — the perfect
+                        intersection of technology, culture, and hands-on learning.
+                    </p>
+
                     <div class="about-features">
-                        <div class="feature-card">
-                            <div class="feature-icon">
-                                <div class="icon-wrapper">
-                                    <i class="fas fa-paint-brush"></i>
-                                </div>
-                            </div>
-                            <div class="feature-content">
-                                <h4>UI/UX Design</h4>
-                                <p>Creating intuitive and visually appealing user interfaces with focus on user experience and accessibility</p>
-                                <div class="feature-tools">
-                                    <span>Figma</span>
-                                    <span>Adobe XD</span>
-                                    <span>Sketch</span>
-                                </div>
+                        <div class="feature-card" data-fade>
+                            <h4>UI/UX Design</h4>
+                            <p>Creating intuitive and visually appealing user interfaces with focus on user experience and accessibility.</p>
+                            <div class="feature-tools">
+                                <span>Figma</span>
+                                <span>Adobe XD</span>
+                                <span>Sketch</span>
                             </div>
                         </div>
-                        
-                        <div class="feature-card">
-                            <div class="feature-icon">
-                                <div class="icon-wrapper">
-                                    <i class="fas fa-database"></i>
-                                </div>
-                            </div>
-                            <div class="feature-content">
-                                <h4>Database Management</h4>
-                                <p>Proficient in MySQL, PostgreSQL, and Firebase database systems with optimization expertise</p>
-                                <div class="feature-tools">
-                                    <span>MySQL</span>
-                                    <span>PostgreSQL</span>
-                                    <span>Firebase</span>
-                                </div>
+
+                        <div class="feature-card" data-fade>
+                            <h4>Database Management</h4>
+                            <p>Proficient in MySQL, PostgreSQL, and Firebase database systems with optimization expertise.</p>
+                            <div class="feature-tools">
+                                <span>MySQL</span>
+                                <span>PostgreSQL</span>
+                                <span>Firebase</span>
                             </div>
                         </div>
                     </div>
                 </div>
-                
+
                 <div class="about-visual">
-                    <div class="visual-container">
-                        <!-- Main Profile Card - Clickable -->
-                        <div class="profile-card clickable-image" data-image="profile.jpg" data-title="Jimwel Alferez" data-description="3rd Year IT Student at Holy Cross of Davao College">
-                            <div class="profile-image">
-                                <img src="images/profile.jpg" alt="Jimwel Alferez" class="profile-photo">
-                                <div class="profile-overlay">
-                                    <div class="overlay-content">
-                                        <i class="fas fa-expand-alt"></i>
-                                        <span>Click to view</span>
-                                    </div>
-                                </div>
-                            </div>
-                            <div class="profile-info">
-                                <h4>Jimwel Alferez</h4>
-                                <p>Information Technology Student</p>
-                                <div class="profile-social">
-                                    <a href="https://github.com/jimwelalferez" target="_blank" class="social-link">
-                                        <i class="fab fa-github"></i>
-                                    </a>
-                                    <a href="https://www.facebook.com/oxy.bordz/" target="_blank" class="social-link">
-                                        <i class="fab fa-facebook"></i>
-                                    </a>
-                                    <a href="https://www.instagram.com/scarzd.oseee/?hl=en" target="_blank" class="social-link">
-                                        <i class="fab fa-instagram"></i>
-                                    </a>
-                                </div>
-                            </div>
-                        </div>
-                        
-                        <!-- Floating Picture 1 - Clickable -->
-                        <div class="floating-picture picture-1 clickable-image" data-image="floating pic.jpg" data-title="Holy Cross of Davao College" data-description="My educational institution in Davao City">
-                            <div class="picture-frame">
-                                <img src="images/floating pic.jpg" alt="Holy Cross of Davao College" class="profile-pic">
-                                <div class="picture-overlay">
-                                    <div class="overlay-content">
-                                        <i class="fas fa-university"></i>
-                                        <h5>Click to view</h5>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                        
-                        <!-- Floating Picture 2 - Clickable -->
-                        <div class="floating-picture picture-2 clickable-image" data-image="floating pic 2.jpg" data-title="Davao City" data-description="My hometown and place of study">
-                            <div class="picture-frame">
-                                <img src="images/floating pic 2.jpg" alt="Davao City" class="profile-pic">
-                                <div class="picture-overlay">
-                                    <div class="overlay-content">
-                                        <i class="fas fa-map-pin"></i>
-                                        <h5>Click to view</h5>
-                                    </div>
-                                </div>
-                            </div>
+                    <div class="profile-card clickable-image" data-image="profile.jpg" data-title="Jimwel Alferez" data-description="3rd Year IT Student at Holy Cross of Davao College">
+                        <img src="images/profile.jpg" alt="Jimwel Alferez" class="profile-photo">
+                        <div class="profile-caption">
+                            <span class="profile-caption-name">Jimwel Alferez</span>
+                            <span class="profile-caption-role">HOLY CROSS OF DAVAO COLLEGE</span>
                         </div>
                     </div>
                 </div>
@@ -267,182 +165,233 @@
         </div>
     </section>
 
-    <!-- Gallery Section -->
+    <!-- 02 — Tech Stack -->
+    <section id="tech-stack" class="section">
+        <div class="container">
+            <div class="section-header">
+                <h2 class="section-title">&mdash; tech stack</h2>
+            </div>
+
+            <div class="tech-stack-wrapper">
+                <!-- Frontend -->
+                <div class="tech-category-card frontend-card" data-fade>
+                    <div class="tech-category-header">
+                        <div class="tech-cat-icon">
+                            <i class="fas fa-desktop"></i>
+                        </div>
+                        <div>
+                            <h3 class="tech-cat-title">Frontend</h3>
+                            <p class="tech-cat-subtitle">USER INTERFACE &amp; EXPERIENCE</p>
+                        </div>
+                    </div>
+                    <div class="tech-items-grid">
+                        <div class="tech-item">
+                            <div class="tech-item-icon" style="background: rgba(247,223,30,0.15)">
+                                <i class="devicon-javascript-plain colored"></i>
+                            </div>
+                            <span>JavaScript</span>
+                        </div>
+                        <div class="tech-item">
+                            <div class="tech-item-icon" style="background: rgba(49,120,198,0.15)">
+                                <i class="devicon-typescript-plain colored"></i>
+                            </div>
+                            <span>TypeScript</span>
+                        </div>
+                        <div class="tech-item">
+                            <div class="tech-item-icon" style="background: rgba(97,218,251,0.15)">
+                                <i class="devicon-react-original colored"></i>
+                            </div>
+                            <span>React</span>
+                        </div>
+                        <div class="tech-item">
+                            <div class="tech-item-icon" style="background: rgba(128,128,128,0.12)">
+                                <i class="devicon-nextjs-plain tech-icon-ink"></i>
+                            </div>
+                            <span>Next.js</span>
+                        </div>
+                        <div class="tech-item">
+                            <div class="tech-item-icon" style="background: rgba(56,189,248,0.15)">
+                                <i class="devicon-tailwindcss-plain colored"></i>
+                            </div>
+                            <span>Tailwind CSS</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Backend -->
+                <div class="tech-category-card backend-card" data-fade>
+                    <div class="tech-category-header">
+                        <div class="tech-cat-icon">
+                            <i class="fas fa-server"></i>
+                        </div>
+                        <div>
+                            <h3 class="tech-cat-title">Backend</h3>
+                            <p class="tech-cat-subtitle">SERVER, API &amp; DATA</p>
+                        </div>
+                    </div>
+                    <div class="tech-items-grid">
+                        <div class="tech-item">
+                            <div class="tech-item-icon" style="background: rgba(51,153,51,0.15)">
+                                <i class="devicon-nodejs-plain colored"></i>
+                            </div>
+                            <span>Node.js</span>
+                        </div>
+                        <div class="tech-item">
+                            <div class="tech-item-icon" style="background: rgba(0,115,150,0.15)">
+                                <i class="devicon-java-plain colored"></i>
+                            </div>
+                            <span>Java</span>
+                        </div>
+                        <div class="tech-item">
+                            <div class="tech-item-icon" style="background: rgba(68,121,161,0.15)">
+                                <i class="devicon-mysql-plain colored"></i>
+                            </div>
+                            <span>MySQL</span>
+                        </div>
+                        <div class="tech-item">
+                            <div class="tech-item-icon" style="background: rgba(128,128,128,0.12)">
+                                <i class="fas fa-plug tech-icon-ink tech-icon-fa"></i>
+                            </div>
+                            <span>REST</span>
+                        </div>
+                        <div class="tech-item">
+                            <div class="tech-item-icon" style="background: rgba(128,128,128,0.12)">
+                                <i class="devicon-oauth-plain tech-icon-ink"></i>
+                            </div>
+                            <span>OAuth</span>
+                        </div>
+                        <div class="tech-item">
+                            <div class="tech-item-icon" style="background: rgba(51,103,145,0.15)">
+                                <i class="devicon-postgresql-plain colored"></i>
+                            </div>
+                            <span>PostgreSQL</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 03 — Gallery -->
     <section id="gallery" class="section">
         <div class="container">
             <div class="section-header">
-                <h2 class="section-title">Photo Gallery</h2>
-                <p class="section-subtitle">Visual memories from IT company visits and cultural experiences</p>
+                <h2 class="section-title">&mdash; Gallery</h2>
+                <p class="section-note">IT company visits &amp; cultural experiences, Cebu-Bohol tour</p>
             </div>
-            
+
             <div class="gallery-container">
                 <div class="gallery-grid">
-                    <!-- Gallery items will be loaded by JavaScript -->
+                    <!-- Gallery items loaded by JavaScript -->
                 </div>
-                
+
                 <div class="gallery-load">
-                    <button class="btn-load">
-                        <i class="fas fa-plus"></i>
-                        <span>Load More Photos</span>
-                    </button>
+                    <button class="btn-load">more photos &#8594;</button>
                 </div>
             </div>
         </div>
     </section>
 
-    <!-- Tour Journal Section -->
-    <section id="tour-journal" class="section section-dark">
+    <!-- 04 — Tour Journal -->
+    <section id="tour-journal" class="section">
         <div class="container">
             <div class="section-header">
-                <h2 class="section-title">Tour Journal</h2>
-                <p class="section-subtitle">Scanned pages from my handwritten journal during the educational tour</p>
+                <h2 class="section-title">&mdash; tour Journal</h2>
+                <p class="section-note">Scanned pages from my handwritten journal</p>
             </div>
-            
-            <div class="journal-gallery-container">
-                <div class="journal-gallery">
-                    <!-- Journal page 1 -->
-                    <div class="journal-page-card clickable-image" data-image="journal/journal1.jpg" data-title="Journal Page 1 - WorldTech Solutions" data-description="First day at WorldTech Information Solutions - Enterprise infrastructure insights">
-                        <div class="journal-page-image">
-                            <img src="images/gallery/journal/tj2.jpg" alt="Journal Page 1">
-                            <div class="journal-page-overlay">
-                                <div class="overlay-content">
-                                    <i class="fas fa-book-open"></i>
-                                    <h5>Day 1 - WorldTech</h5>
-                                    <span>Click to view</span>
-                                </div>
-                            </div>
-                        </div>
-                        <div class="journal-page-info">
-                            <h4>Day 1: WorldTech Solutions</h4>
-                            <p>November 19 - Enterprise Infrastructure</p>
-                        </div>
+
+            <div class="journal-list">
+                <div class="journal-row journal-page-card" data-fade>
+                    <img src="images/gallery/journal/tj2.jpg" alt="Journal Page 1" class="journal-thumb" loading="lazy">
+                    <div class="journal-row-text">
+                        <span class="journal-row-title">Day 1 &mdash; WorldTech Solutions</span>
+                        <span class="journal-row-sub">ENTERPRISE INFRASTRUCTURE</span>
                     </div>
-                    
-                    <!-- Journal page 2 -->
-                    <div class="journal-page-card clickable-image" data-image="journal/journal2.jpg" data-title="Journal Page 2 - RIVAN IT Cebu" data-description="Second day at RIVAN IT Cebu - Networking and certification training">
-                        <div class="journal-page-image">
-                            <img src="images/gallery/journal/tj3.jpg" alt="Journal Page 2">
-                            <div class="journal-page-overlay">
-                                <div class="overlay-content">
-                                    <i class="fas fa-book-open"></i>
-                                    <h5>Day 2 - RIVAN IT</h5>
-                                    <span>Click to view</span>
-                                </div>
-                            </div>
-                        </div>
-                        <div class="journal-page-info">
-                            <h4>Day 2: RIVAN IT Cebu</h4>
-                            <p>November 20 - Cisco Networking</p>
-                        </div>
-                    </div>
-                    
-                    <!-- Journal page 3 -->
-                    <div class="journal-page-card clickable-image" data-image="journal/journal3.jpg" data-title="Journal Page 3 - CodeChum" data-description="CodeChum platform visit - Programming education insights">
-                        <div class="journal-page-image">
-                            <img src="images/gallery/journal/tj4.jpg" alt="Journal Page 3">
-                            <div class="journal-page-overlay">
-                                <div class="overlay-content">
-                                    <i class="fas fa-book-open"></i>
-                                    <h5>Day 2 - CodeChum</h5>
-                                    <span>Click to view</span>
-                                </div>
-                            </div>
-                        </div>
-                        <div class="journal-page-info">
-                            <h4>Day 2: CodeChum</h4>
-                            <p>November 20 - Programming Platform</p>
-                        </div>
-                    </div>
-                    
-                    <!-- Journal page 4 -->
-                    <div class="journal-page-card clickable-image" data-image="journal/journal4.jpg" data-title="Journal Page 4 - MATA Technologies" data-description="MATA Technologies visit - VR and digital solutions">
-                        <div class="journal-page-image">
-                            <img src="images/gallery/journal/tj5.jpg" alt="Journal Page 4">
-                            <div class="journal-page-overlay">
-                                <div class="overlay-content">
-                                    <i class="fas fa-book-open"></i>
-                                    <h5>Day 3 - MATA Tech</h5>
-                                    <span>Click to view</span>
-                                </div>
-                            </div>
-                        </div>
-                        <div class="journal-page-info">
-                            <h4>Day 3: MATA Technologies</h4>
-                            <p>November 21 - VR & Digital Solutions</p>
-                        </div>
-                    </div>
-                    
-                    <!-- Journal page 5 -->
-                    <div class="journal-page-card clickable-image" data-image="journal/journal5.jpg" data-title="Journal Page 5 - Tagbilaran 911" data-description="Tagbilaran 911 visit - Emergency response technology">
-                        <div class="journal-page-image">
-                            <img src="images/gallery/journal/tj6.jpg" alt="Journal Page 5">
-                            <div class="journal-page-overlay">
-                                <div class="overlay-content">
-                                    <i class="fas fa-book-open"></i>
-                                    <h5>Day 4 - Tagbilaran 911</h5>
-                                    <span>Click to view</span>
-                                </div>
-                            </div>
-                        </div>
-                        <div class="journal-page-info">
-                            <h4>Day 4: Tagbilaran 911</h4>
-                            <p>November 22 - Emergency Response Tech</p>
-                        </div>
-                    </div>
-                    
-                    <!-- Journal page 6 -->
-                    <div class="journal-page-card clickable-image" data-image="journal/journal6.jpg" data-title="Journal Page 6 - Impression Sheet" data-description="Impression Sheet">
-                        <div class="journal-page-image">
-                            <img src="images/gallery/journal/tj7.jpg" alt="Journal Page 6">
-                            <div class="journal-page-overlay">
-                                <div class="overlay-content">
-                                    <i class="fas fa-book-open"></i>
-                                    <h5>Impression Sheet</h5>
-                                    <span>Click to view</span>
-                                </div>
-                            </div>
-                        </div>
-                        <div class="journal-page-info">
-                            <h4>Impression Sheet</h4>
-                        </div>
-                    </div>
+                    <span class="journal-row-date">NOV 19</span>
                 </div>
 
-    <!-- Certificate Section -->
+                <div class="journal-row journal-page-card" data-fade>
+                    <img src="images/gallery/journal/tj3.jpg" alt="Journal Page 2" class="journal-thumb" loading="lazy">
+                    <div class="journal-row-text">
+                        <span class="journal-row-title">Day 2 &mdash; RIVAN IT Cebu</span>
+                        <span class="journal-row-sub">CISCO NETWORKING</span>
+                    </div>
+                    <span class="journal-row-date">NOV 20</span>
+                </div>
+
+                <div class="journal-row journal-page-card" data-fade>
+                    <img src="images/gallery/journal/tj4.jpg" alt="Journal Page 3" class="journal-thumb" loading="lazy">
+                    <div class="journal-row-text">
+                        <span class="journal-row-title">Day 2 &mdash; CodeChum</span>
+                        <span class="journal-row-sub">PROGRAMMING PLATFORM</span>
+                    </div>
+                    <span class="journal-row-date">NOV 20</span>
+                </div>
+
+                <div class="journal-row journal-page-card" data-fade>
+                    <img src="images/gallery/journal/tj5.jpg" alt="Journal Page 4" class="journal-thumb" loading="lazy">
+                    <div class="journal-row-text">
+                        <span class="journal-row-title">Day 3 &mdash; MATA Technologies</span>
+                        <span class="journal-row-sub">VR &amp; DIGITAL SOLUTIONS</span>
+                    </div>
+                    <span class="journal-row-date">NOV 21</span>
+                </div>
+
+                <div class="journal-row journal-page-card" data-fade>
+                    <img src="images/gallery/journal/tj6.jpg" alt="Journal Page 5" class="journal-thumb" loading="lazy">
+                    <div class="journal-row-text">
+                        <span class="journal-row-title">Day 4 &mdash; Tagbilaran 911</span>
+                        <span class="journal-row-sub">EMERGENCY RESPONSE TECH</span>
+                    </div>
+                    <span class="journal-row-date">NOV 22</span>
+                </div>
+
+                <div class="journal-row journal-page-card" data-fade>
+                    <img src="images/gallery/journal/tj7.jpg" alt="Journal Page 6" class="journal-thumb" loading="lazy">
+                    <div class="journal-row-text">
+                        <span class="journal-row-title">Impression Sheet</span>
+                        <span class="journal-row-sub">TOUR REFLECTIONS</span>
+                    </div>
+                    <span class="journal-row-date">NOV 22</span>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 05 — Certificates -->
     <section id="certificate" class="section">
         <div class="container">
             <div class="section-header">
-                <h2 class="section-title">Certificate of Completion</h2>
-                <p class="section-subtitle">Official recognition of participation in the Cebu-Bohol Educational Tour</p>
+                <h2 class="section-title">&mdash; Certificates</h2>
+                <a class="section-link" href="https://www.credly.com/users/jimwel-alferez/badges" target="_blank" rel="noopener">all badges on credly <span class="arrow">&#8599;</span></a>
             </div>
-            
-            <div class="certificate-container">
-                <div class="certificate-display">
-                    <div class="certificate-card clickable-image" data-image="certificate.jpg" data-title="Certificate of Completion" data-description="Awarded for successful participation in the Cebu-Bohol Educational Tour organized by Holy Cross of Davao College and World of Adventures Travel and Tours">
-                        <div class="certificate-image">
-                            <img src="images/certificate.jpg" alt="Certificate of Completion" class="certificate-photo">
-                            <div class="certificate-overlay">
-                                <div class="overlay-content">
-                                    <i class="fas fa-award"></i>
-                                    <h5>Click to view certificate</h5>
-                                </div>
-                            </div>
-                        </div>
-                        <div class="certificate-info">
-                            <h4>Certificate of Completion</h4>
-                            <p>Cebu-Bohol Educational Tour</p>
-                            <div class="certificate-details">
-                                <div class="detail-item">
-                                    <i class="fas fa-calendar-alt"></i>
-                                    <span>November 19-22, 2024</span>
-                                </div>
-                                <div class="detail-item">
-                                    <i class="fas fa-map-marker-alt"></i>
-                                    <span>Cebu & Bohol, Philippines</span>
-                                </div>
-                            </div>
-                        </div>
+
+            <div class="certificates-list">
+                <div class="certificate-row clickable-image" data-fade data-image="cert-modern-ai.jpg" data-title="Introduction to Modern AI" data-description="Student level credential from Cisco Networking Academy — AI and machine learning basics, how large language models work, prompting, and LLM chatbot use cases. Verified badge on Credly.">
+                    <img src="images/cert-modern-ai.jpg" alt="Cisco Introduction to Modern AI Certificate" class="certificate-thumb" loading="lazy">
+                    <div class="certificate-text">
+                        <span class="certificate-title">Introduction to Modern AI</span>
+                        <span class="certificate-sub">CISCO NETWORKING ACADEMY &middot; JUN 20, 2026</span>
                     </div>
+                    <span class="certificate-view">view &#8599;</span>
+                </div>
+
+                <div class="certificate-row clickable-image" data-fade data-image="cert-cybersecurity.jpg" data-title="Introduction to Cybersecurity" data-description="Student level credential from Cisco Networking Academy — online safety, common cyber threats, attacks and vulnerabilities, and how organizations protect against them. Verified badge on Credly.">
+                    <img src="images/cert-cybersecurity.jpg" alt="Cisco Introduction to Cybersecurity Certificate" class="certificate-thumb" loading="lazy">
+                    <div class="certificate-text">
+                        <span class="certificate-title">Introduction to Cybersecurity</span>
+                        <span class="certificate-sub">CISCO NETWORKING ACADEMY &middot; JUN 19, 2026</span>
+                    </div>
+                    <span class="certificate-view">view &#8599;</span>
+                </div>
+
+                <div class="certificate-row clickable-image" data-fade data-image="certificate.jpg" data-title="Certificate of Completion" data-description="Awarded for successful participation in the Cebu-Bohol Educational Tour organized by Holy Cross of Davao College and World of Adventures Travel and Tours">
+                    <img src="images/certificate.jpg" alt="Certificate of Completion" class="certificate-thumb" loading="lazy">
+                    <div class="certificate-text">
+                        <span class="certificate-title">Certificate of Completion</span>
+                        <span class="certificate-sub">CEBU-BOHOL EDUCATIONAL TOUR &middot; NOV 19&ndash;22, 2024</span>
+                    </div>
+                    <span class="certificate-view">view &#8599;</span>
                 </div>
             </div>
         </div>
@@ -451,52 +400,26 @@
     <!-- Footer -->
     <footer class="footer">
         <div class="container">
-            <div class="footer-content">
-                <div class="footer-main">
-                    <div class="footer-brand">
-                        <div class="logo">
-                            <div class="logo-icon">
-                                <i class="fas fa-graduation-cap"></i>
-                            </div>
-                            <div class="logo-text">
-                                <span class="logo-name">Jimwel</span>
-                                <span class="logo-surname">Alferez</span>
-                            </div>
-                        </div>
-                        <p class="footer-description">
-                            3rd Year IT Student specializing in UI/UX Design and Database Systems.<br>
-                            This portfolio documents my educational tour experience and technical growth.
-                        </p>
-                    </div>
-                    
-                    <div class="footer-links">
-                        <div class="link-group">
-                            <h4>Quick Links</h4>
-                            <ul>
-                                <li><a href="#home">Home</a></li>
-                                <li><a href="#about-me">About Me</a></li>
-                                <li><a href="#gallery">Gallery</a></li>
-                                <li><a href="#tour-journal">Tour Journal</a></li>
-                                <li><a href="#certificate">Certificate</a></li>
-                            </ul>
-                        </div>
-                        
-                        <div class="link-group">
-                            <h4>Contact</h4>
-                            <ul>
-                                <li>jimwel.alferez@hcdc.edu.ph</li>
-                                <li>Holy Cross of Davao College</li>
-                                <li>Davao City, Philippines</li>
-                            </ul>
-                        </div>
-                    </div>
-                </div>
-                
-                <div class="footer-bottom">
-                    <p class="copyright">
-                        &copy; 2025 Jimwel Alferez - All rights reserved.
+            <div class="footer-top">
+                <div class="footer-brand">
+                    <span class="footer-name">jimwel alferez</span>
+                    <p class="footer-description">
+                        3rd Year IT Student specializing in UI/UX Design and Database Systems.
                     </p>
                 </div>
+                <div class="footer-links">
+                    <a href="#about-me">about</a>
+                    <a href="#tech-stack">stack</a>
+                    <a href="#gallery">gallery</a>
+                    <a href="#tour-journal">journal</a>
+                    <a href="#certificate">certificates</a>
+                    <a href="https://www.credly.com/users/jimwel-alferez/badges" target="_blank" rel="noopener">credly &#8599;</a>
+                </div>
+            </div>
+            <div class="footer-bottom">
+                <span>&copy; 2026 Jimwel Alferez</span>
+                <a href="mailto:jimwel.alferez@hcdc.edu.ph">jimwel.alferez@hcdc.edu.ph</a>
+                <span>DAVAO CITY, PHILIPPINES</span>
             </div>
         </div>
     </footer>
@@ -504,10 +427,10 @@
     <!-- Lightbox -->
     <div class="lightbox" id="lightbox">
         <div class="lightbox-container">
-            <button class="lightbox-close">
+            <button class="lightbox-close" aria-label="Close">
                 <i class="fas fa-times"></i>
             </button>
-            
+
             <div class="lightbox-content">
                 <img src="" alt="" class="lightbox-image">
                 <div class="lightbox-info">
@@ -519,21 +442,182 @@
                     </div>
                 </div>
             </div>
-            
-            <button class="lightbox-nav prev">
+
+            <button class="lightbox-nav prev" aria-label="Previous">
                 <i class="fas fa-chevron-left"></i>
             </button>
-            <button class="lightbox-nav next">
+            <button class="lightbox-nav next" aria-label="Next">
                 <i class="fas fa-chevron-right"></i>
             </button>
         </div>
     </div>
 
+    <!-- Typing Test Overlay -->
+    <div class="typing-overlay" id="typingOverlay" aria-hidden="true">
+        <div class="typing-box">
+            <div class="typing-stats">
+                <div class="typing-stat">
+                    <span class="typing-stat-value" id="typingWpm">0</span>
+                    <span class="typing-stat-label">WPM</span>
+                </div>
+                <div class="typing-stat">
+                    <span class="typing-stat-value" id="typingAcc">100%</span>
+                    <span class="typing-stat-label">ACC</span>
+                </div>
+                <div class="typing-stat">
+                    <span class="typing-stat-value" id="typingTime">0s</span>
+                    <span class="typing-stat-label">TIME</span>
+                </div>
+            </div>
+
+            <div class="typing-words" id="typingWords"></div>
+
+            <div class="typing-keyboard" id="typingKeyboard"></div>
+
+            <div class="typing-hints">
+                <span><kbd>tab</kbd> restart</span>
+                <span><kbd>esc</kbd> close</span>
+            </div>
+
+            <input type="text" id="typingInput" class="typing-input" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" aria-label="Typing test input">
+            <button class="typing-close" id="typingClose" aria-label="Close typing test">
+                <i class="fas fa-times"></i>
+            </button>
+        </div>
+    </div>
+
     <!-- Back to Top -->
-    <button class="back-to-top" id="backToTop">
+    <button class="back-to-top" id="backToTop" aria-label="Back to top">
         <i class="fas fa-arrow-up"></i>
     </button>
 
+    <!-- Hidden CV Template (rendered to PDF on demand) -->
+    <div id="cv-template">
+        <div class="cv-header">
+            <div class="cv-header-left">
+                <h1>Jimwel Alferez</h1>
+                <p class="cv-role">Information Technology Student &amp; UI/UX Designer</p>
+                <div class="cv-contact-row">
+                    <span>&#9993; jimwel.alferez@hcdc.edu.ph</span>
+                    <span>&#128205; Davao City, Philippines</span>
+                    <span>&#128279; github.com/jimwelalferez</span>
+                    <span>&#128279; facebook.com/oxy.bordz</span>
+                </div>
+            </div>
+            <img class="cv-avatar" src="images/profile.jpg" alt="Jimwel Alferez" crossorigin="anonymous">
+        </div>
+
+        <div class="cv-section">
+            <h2 class="cv-section-title">About Me</h2>
+            <hr class="cv-divider">
+            <p class="cv-about-text">Passionate Information Technology student at Holy Cross of Davao College with expertise in creating intuitive user experiences and robust database solutions. Currently in my 3rd year, focused on UI/UX Design, full-stack web development, and mobile app development. Dedicated to continuous learning and building practical solutions that bridge technology and real-world needs.</p>
+        </div>
+
+        <div class="cv-section">
+            <h2 class="cv-section-title">Technical Skills</h2>
+            <hr class="cv-divider">
+            <div class="cv-skills-grid">
+                <div class="cv-skill-box">
+                    <h4>Frontend</h4>
+                    <p>JavaScript, TypeScript, React, Next.js, Tailwind CSS</p>
+                </div>
+                <div class="cv-skill-box">
+                    <h4>Backend</h4>
+                    <p>Node.js, Java, REST, OAuth</p>
+                </div>
+                <div class="cv-skill-box">
+                    <h4>Database</h4>
+                    <p>MySQL, PostgreSQL, Firebase</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="cv-section">
+            <h2 class="cv-section-title">Education</h2>
+            <hr class="cv-divider">
+            <div class="cv-edu-item">
+                <div class="cv-item-header">
+                    <h3>Bachelor of Science in Information Technology</h3>
+                    <span class="cv-date">2022 &ndash; Present</span>
+                </div>
+                <p class="cv-sub">Holy Cross of Davao College &mdash; Davao City, Philippines</p>
+                <p class="cv-sub">3rd Year Student | Specialization: UI/UX Design &amp; Database Systems</p>
+            </div>
+        </div>
+
+        <div class="cv-section">
+            <h2 class="cv-section-title">Experience &amp; Activities</h2>
+            <hr class="cv-divider">
+            <div class="cv-exp-item">
+                <div class="cv-item-header">
+                    <h3>Cebu-Bohol Educational IT Tour</h3>
+                    <span class="cv-date">Nov 19&ndash;22, 2024</span>
+                </div>
+                <p class="cv-sub">Holy Cross of Davao College &amp; World of Adventures Travel and Tours</p>
+                <p class="cv-sub">Cebu &amp; Bohol, Philippines</p>
+                <ul class="cv-list">
+                    <li>WorldTech Solutions &mdash; Enterprise IT infrastructure &amp; systems management</li>
+                    <li>RIVAN IT Cebu &mdash; Cisco networking &amp; IT certification training programs</li>
+                    <li>CodeChum &mdash; Programming education platform &amp; software development workflows</li>
+                    <li>MATA Technologies &mdash; VR solutions, 360&deg; digital tours &amp; mapping technology</li>
+                    <li>Tagbilaran 911 &mdash; Emergency response technology &amp; dispatch systems</li>
+                    <li>CIT University &mdash; Higher education IT facilities &amp; academic programs</li>
+                </ul>
+            </div>
+        </div>
+
+        <div class="cv-section">
+            <h2 class="cv-section-title">Design Skills</h2>
+            <hr class="cv-divider">
+            <div class="cv-skills-grid">
+                <div class="cv-skill-box">
+                    <h4>UI/UX Design</h4>
+                    <p>Figma, Adobe XD, Wireframing, Prototyping</p>
+                </div>
+                <div class="cv-skill-box">
+                    <h4>Tools</h4>
+                    <p>Git, GitHub, VS Code, Postman</p>
+                </div>
+                <div class="cv-skill-box">
+                    <h4>Soft Skills</h4>
+                    <p>Problem Solving, Team Collaboration, Technical Writing</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="cv-section">
+            <h2 class="cv-section-title">Certifications</h2>
+            <hr class="cv-divider">
+            <div class="cv-cert-item">
+                <div class="cv-item-header">
+                    <h3>Introduction to Modern AI &mdash; Cisco Networking Academy</h3>
+                    <span class="cv-date">June 2026</span>
+                </div>
+                <p class="cv-sub">Student level credential — AI/ML basics, LLMs, prompting, and chatbot use cases.</p>
+                <p class="cv-sub">Verified badge: credly.com/users/jimwel-alferez/badges</p>
+            </div>
+            <div class="cv-cert-item">
+                <div class="cv-item-header">
+                    <h3>Introduction to Cybersecurity &mdash; Cisco Networking Academy</h3>
+                    <span class="cv-date">June 2026</span>
+                </div>
+                <p class="cv-sub">Student level credential — online safety, cyber threats, attacks, and vulnerabilities.</p>
+                <p class="cv-sub">Verified badge: credly.com/users/jimwel-alferez/badges</p>
+            </div>
+            <div class="cv-cert-item">
+                <div class="cv-item-header">
+                    <h3>Certificate of Completion &mdash; Cebu-Bohol Educational Tour</h3>
+                    <span class="cv-date">November 2024</span>
+                </div>
+                <p class="cv-sub">Issued by Holy Cross of Davao College &amp; World of Adventures Travel and Tours</p>
+                <p class="cv-sub">Awarded for successful participation in the 4-day IT educational immersion program.</p>
+            </div>
+        </div>
+
+        <p class="cv-footer-line">Generated from jimwel-alferez.portfolio &nbsp;|&nbsp; oxybordz@gmail.com &nbsp;|&nbsp; <span id="cv-gen-date"></span></p>
+    </div>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
     <script src="script.js"></script>
 </body>
 </html>

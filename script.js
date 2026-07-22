@@ -1,125 +1,110 @@
 // ==========================================================================
-// IMPRESSIVE EDUCATIONAL TOUR PORTFOLIO - JAVASCRIPT
+// MINIMALIST PORTFOLIO — JAVASCRIPT
+// Jimwel Alferez
 // ==========================================================================
 
-document.addEventListener('DOMContentLoaded', function() {
-    // 1. Initialize Core Components
-    initializePreloader();
+document.addEventListener('DOMContentLoaded', function () {
+    initializeTheme();
     initializeNavigation();
-    initializeHero();
-    initializeStats();
+    initializeLightbox();
     initializeGallery();
-    initializeBackToTop();
-    initializeAnimations();
-    initializeParticles();
+    initializeJournalGallery();
     initializeClickableImages();
-    initializeJournalGallery(); // New function for journal gallery
-
-    // 2. Add Event Listeners
-    setupEventListeners();
-    
-    // 3. Load Initial Data
-    loadInitialContent();
+    initializeBackToTop();
+    initializeFadeIns();
+    initializeTypingTest();
+    initializePixelCat();
 });
 
 // ==========================================================================
-// 1. INITIALIZATION FUNCTIONS
+// THEME (light default, dark toggle, persisted)
 // ==========================================================================
 
-function initializePreloader() {
-    const preloader = document.querySelector('.preloader');
-    if (!preloader) return;
-    
-    // Simulate loading progress
-    let progress = 0;
-    const progressBar = document.querySelector('.progress-bar::after');
-    const progressText = document.querySelector('.progress-text');
-    
-    const interval = setInterval(() => {
-        progress += Math.random() * 15;
-        if (progress >= 100) {
-            progress = 100;
-            clearInterval(interval);
-            
-            // Fade out preloader
-            setTimeout(() => {
-                preloader.classList.add('fade-out');
-                
-                setTimeout(() => {
-                    preloader.style.display = 'none';
-                    document.body.classList.remove('loading');
-                }, 500);
-            }, 300);
+function initializeTheme() {
+    const root = document.documentElement;
+    const toggle = document.getElementById('themeToggle');
+    const icon = toggle ? toggle.querySelector('i') : null;
+
+    function apply(theme) {
+        if (theme === 'dark') {
+            root.setAttribute('data-theme', 'dark');
+        } else {
+            root.removeAttribute('data-theme');
         }
-    }, 100);
+        if (icon) {
+            icon.className = theme === 'dark' ? 'fas fa-sun' : 'fas fa-moon';
+        }
+    }
+
+    let saved = 'light';
+    try {
+        saved = localStorage.getItem('theme') || 'light';
+    } catch (e) { /* storage unavailable */ }
+    apply(saved);
+
+    toggle?.addEventListener('click', function () {
+        const next = root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+        apply(next);
+        try {
+            localStorage.setItem('theme', next);
+        } catch (e) { /* storage unavailable */ }
+    });
 }
+
+// ==========================================================================
+// NAVIGATION
+// ==========================================================================
 
 function initializeNavigation() {
     const navbar = document.querySelector('.navbar');
     const mobileToggle = document.getElementById('mobileToggle');
-    const navLinks = document.querySelectorAll('.nav-link');
     const navWrapper = document.querySelector('.nav-wrapper');
-    
-    // Navbar scroll effect
-    let lastScrollTop = 0;
-    window.addEventListener('scroll', function() {
+    const navLinks = document.querySelectorAll('.nav-link');
+
+    window.addEventListener('scroll', function () {
         const scrollTop = window.pageYOffset || document.documentElement.scrollTop;
-        
-        // Add/remove scrolled class
-        if (scrollTop > 100) {
-            navbar.classList.add('scrolled');
-        } else {
-            navbar.classList.remove('scrolled');
-        }
-        
-        // Update active nav link
+        navbar.classList.toggle('scrolled', scrollTop > 40);
         updateActiveNavLink();
-        
-        lastScrollTop = scrollTop;
     });
-    
-    // Mobile menu toggle
-    mobileToggle?.addEventListener('click', function() {
+
+    function closeMobileMenu() {
+        mobileToggle?.classList.remove('active');
+        navWrapper?.classList.remove('active');
+        document.body.style.overflow = '';
+    }
+
+    mobileToggle?.addEventListener('click', function () {
         this.classList.toggle('active');
         navWrapper?.classList.toggle('active');
-        document.body.style.overflow = navWrapper?.classList.contains('active') ? 'hidden' : '';
     });
-    
-    // Close mobile menu on link click
-    navLinks.forEach(link => {
-        link.addEventListener('click', function() {
-            mobileToggle?.classList.remove('active');
-            navWrapper?.classList.remove('active');
-            document.body.style.overflow = '';
-        });
-    });
-    
-    // Close mobile menu on escape key
-    document.addEventListener('keydown', function(e) {
+
+    navLinks.forEach(link => link.addEventListener('click', closeMobileMenu));
+
+    document.addEventListener('keydown', function (e) {
         if (e.key === 'Escape' && navWrapper?.classList.contains('active')) {
-            mobileToggle?.classList.remove('active');
-            navWrapper?.classList.remove('active');
-            document.body.style.overflow = '';
+            closeMobileMenu();
         }
     });
-    
-    // Smooth scroll for anchor links
+
+    document.addEventListener('click', function (e) {
+        if (navWrapper?.classList.contains('active') &&
+            !navWrapper.contains(e.target) &&
+            !mobileToggle.contains(e.target)) {
+            closeMobileMenu();
+        }
+    });
+
+    // Smooth scroll with navbar offset
     document.querySelectorAll('a[href^="#"]').forEach(anchor => {
-        anchor.addEventListener('click', function(e) {
+        anchor.addEventListener('click', function (e) {
             const href = this.getAttribute('href');
             if (href === '#') return;
-            
-            e.preventDefault();
-            
+
             const target = document.querySelector(href);
             if (target) {
-                const offset = 80;
-                const targetPosition = target.getBoundingClientRect().top + window.pageYOffset - offset;
-                
-                window.scrollTo({
-                    top: targetPosition,
-                    behavior: 'smooth'
-                });
+                e.preventDefault();
+                const targetPosition = target.getBoundingClientRect().top + window.pageYOffset - 76;
+                window.scrollTo({ top: targetPosition, behavior: 'smooth' });
             }
         });
     });
@@ -128,926 +113,807 @@ function initializeNavigation() {
 function updateActiveNavLink() {
     const sections = document.querySelectorAll('section[id]');
     const scrollPosition = window.scrollY + 100;
-    
     let currentSection = '';
-    
+
     sections.forEach(section => {
-        const sectionTop = section.offsetTop;
-        const sectionHeight = section.clientHeight;
-        const sectionId = section.getAttribute('id');
-        
-        if (scrollPosition >= sectionTop && scrollPosition < sectionTop + sectionHeight) {
-            currentSection = sectionId;
+        if (scrollPosition >= section.offsetTop &&
+            scrollPosition < section.offsetTop + section.clientHeight) {
+            currentSection = section.getAttribute('id');
         }
     });
-    
-    // Update nav links
+
     document.querySelectorAll('.nav-link').forEach(link => {
-        link.classList.remove('active');
-        if (link.getAttribute('href') === `#${currentSection}`) {
-            link.classList.add('active');
-        }
+        link.classList.toggle('active', link.getAttribute('href') === `#${currentSection}`);
     });
 }
 
-function initializeHero() {
-    // Canvas animation for hero background
-    const canvas = document.getElementById('heroCanvas');
-    if (!canvas) return;
-    
-    const ctx = canvas.getContext('2d');
-    let particles = [];
-    let mouse = { x: 0, y: 0, radius: 100 };
-    
-    // Set canvas dimensions
-    function resizeCanvas() {
-        canvas.width = window.innerWidth;
-        canvas.height = window.innerHeight;
-    }
-    
-    resizeCanvas();
-    window.addEventListener('resize', resizeCanvas);
-    
-    // Particle class
-    class Particle {
-        constructor() {
-            this.x = Math.random() * canvas.width;
-            this.y = Math.random() * canvas.height;
-            this.size = Math.random() * 2 + 0.5;
-            this.speedX = Math.random() * 0.5 - 0.25;
-            this.speedY = Math.random() * 0.5 - 0.25;
-            this.color = `rgba(76, 201, 240, ${Math.random() * 0.3 + 0.1})`;
-        }
-        
-        update() {
-            this.x += this.speedX;
-            this.y += this.speedY;
-            
-            // Bounce off walls
-            if (this.x > canvas.width || this.x < 0) this.speedX = -this.speedX;
-            if (this.y > canvas.height || this.y < 0) this.speedY = -this.speedY;
-            
-            // Mouse interaction
-            const dx = mouse.x - this.x;
-            const dy = mouse.y - this.y;
-            const distance = Math.sqrt(dx * dx + dy * dy);
-            
-            if (distance < mouse.radius) {
-                const force = (mouse.radius - distance) / mouse.radius;
-                this.x -= dx * force * 0.05;
-                this.y -= dy * force * 0.05;
-            }
-        }
-        
-        draw() {
-            ctx.fillStyle = this.color;
-            ctx.beginPath();
-            ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
-            ctx.fill();
-            
-            // Draw connections
-            particles.forEach(particle => {
-                const dx = this.x - particle.x;
-                const dy = this.y - particle.y;
-                const distance = Math.sqrt(dx * dx + dy * dy);
-                
-                if (distance < 100) {
-                    ctx.strokeStyle = `rgba(76, 201, 240, ${0.1 * (1 - distance/100)})`;
-                    ctx.lineWidth = 0.5;
-                    ctx.beginPath();
-                    ctx.moveTo(this.x, this.y);
-                    ctx.lineTo(particle.x, particle.y);
-                    ctx.stroke();
-                }
-            });
-        }
-    }
-    
-    // Initialize particles
-    function initParticles() {
-        particles = [];
-        const particleCount = Math.floor((canvas.width * canvas.height) / 10000);
-        
-        for (let i = 0; i < particleCount; i++) {
-            particles.push(new Particle());
-        }
-    }
-    
-    // Animation loop
-    function animate() {
-        ctx.clearRect(0, 0, canvas.width, canvas.height);
-        
-        particles.forEach(particle => {
-            particle.update();
-            particle.draw();
-        });
-        
-        requestAnimationFrame(animate);
-    }
-    
-    // Mouse move event
-    canvas.addEventListener('mousemove', function(e) {
-        const rect = canvas.getBoundingClientRect();
-        mouse.x = e.clientX - rect.left;
-        mouse.y = e.clientY - rect.top;
-    });
-    
-    // Initialize and animate
-    initParticles();
-    animate();
-    
-    // Handle window resize
-    window.addEventListener('resize', function() {
-        resizeCanvas();
-        initParticles();
-    });
-}
+// ==========================================================================
+// LIGHTBOX (shared by gallery, journal, and single clickable images)
+// ==========================================================================
 
-function initializeStats() {
-    const statNumbers = document.querySelectorAll('.stat-number[data-count]');
-    
-    if (!statNumbers.length) return;
-    
-    // Check if stats are in viewport
-    const observer = new IntersectionObserver((entries) => {
-        entries.forEach(entry => {
-            if (entry.isIntersecting) {
-                animateCounter(entry.target);
-                observer.unobserve(entry.target);
-            }
-        });
-    }, { threshold: 0.5 });
-    
-    statNumbers.forEach(stat => observer.observe(stat));
-}
+let lightboxItems = [];
+let lightboxIndex = 0;
 
-function animateCounter(element) {
-    const target = parseInt(element.getAttribute('data-count'));
-    const suffix = element.getAttribute('data-suffix') || '';
-    const duration = 2000; // 2 seconds
-    const increment = target / (duration / 16); // 60fps
-    let current = 0;
-    
-    const timer = setInterval(() => {
-        current += increment;
-        if (current >= target) {
-            element.textContent = target + suffix;
-            clearInterval(timer);
-        } else {
-            element.textContent = Math.floor(current) + suffix;
-        }
-    }, 16);
-}
-
-function initializeClickableImages() {
-    const clickableImages = document.querySelectorAll('.clickable-image');
-    
-    clickableImages.forEach(image => {
-        image.addEventListener('click', function() {
-            const imageSrc = this.getAttribute('data-image');
-            const title = this.getAttribute('data-title');
-            const description = this.getAttribute('data-description');
-            
-            // Create custom data for lightbox
-            const customData = {
-                id: 'custom-' + Date.now(),
-                image: `images/${imageSrc}`,
-                title: title,
-                description: description,
-                category: ['custom'],
-                date: 'Click to view details'
-            };
-            
-            // Open lightbox with this image
-            openLightboxWithCustomData(customData);
-        });
-        
-        // Add hover effect
-        image.addEventListener('mouseenter', function() {
-            this.style.cursor = 'pointer';
-            this.style.transform = this.style.transform ? this.style.transform + ' scale(1.05)' : 'scale(1.05)';
-            this.style.transition = 'transform 0.3s ease';
-        });
-        
-        image.addEventListener('mouseleave', function() {
-            this.style.transform = this.style.transform.replace(' scale(1.05)', '');
-        });
-    });
-}
-
-function openLightboxWithCustomData(data) {
+function initializeLightbox() {
     const lightbox = document.getElementById('lightbox');
-    const lightboxImage = lightbox.querySelector('.lightbox-image');
-    const lightboxTitle = lightbox.querySelector('.lightbox-title');
-    const lightboxDesc = lightbox.querySelector('.lightbox-description');
-    const lightboxDate = lightbox.querySelector('.lightbox-date');
-    const lightboxCategory = lightbox.querySelector('.lightbox-category');
-    
-    // Fade out current content
-    lightboxImage.style.opacity = '0';
-    
-    setTimeout(() => {
-        lightboxImage.src = data.image;
-        lightboxImage.alt = data.title;
-        lightboxTitle.textContent = data.title;
-        lightboxDesc.textContent = data.description;
-        lightboxDate.textContent = data.date;
-        lightboxCategory.textContent = data.category[0] || 'Custom';
-        
-        // Hide navigation buttons for single image
-        lightbox.querySelectorAll('.lightbox-nav').forEach(nav => nav.style.display = 'none');
-        
-        // Fade in new content
-        setTimeout(() => {
-            lightboxImage.style.opacity = '1';
-        }, 50);
-    }, 300);
-    
+    if (!lightbox) return;
+
+    lightbox.querySelector('.lightbox-close').addEventListener('click', closeLightbox);
+    lightbox.querySelector('.lightbox-nav.next').addEventListener('click', () => stepLightbox(1));
+    lightbox.querySelector('.lightbox-nav.prev').addEventListener('click', () => stepLightbox(-1));
+
+    lightbox.addEventListener('click', function (e) {
+        if (e.target === lightbox) closeLightbox();
+    });
+
+    document.addEventListener('keydown', function (e) {
+        if (!lightbox.classList.contains('active')) return;
+        if (e.key === 'Escape') closeLightbox();
+        if (e.key === 'ArrowRight') stepLightbox(1);
+        if (e.key === 'ArrowLeft') stepLightbox(-1);
+    });
+}
+
+function openLightbox(items, index) {
+    const lightbox = document.getElementById('lightbox');
+    if (!lightbox || !items.length) return;
+
+    lightboxItems = items;
+    lightboxIndex = index;
+
+    lightbox.querySelectorAll('.lightbox-nav').forEach(nav => {
+        nav.style.display = items.length > 1 ? 'flex' : 'none';
+    });
+
+    updateLightboxContent();
     lightbox.classList.add('active');
     document.body.style.overflow = 'hidden';
-    
-    // Close button functionality
-    const closeBtn = lightbox.querySelector('.lightbox-close');
-    closeBtn.onclick = function() {
-        lightbox.classList.remove('active');
-        document.body.style.overflow = '';
-        lightbox.querySelectorAll('.lightbox-nav').forEach(nav => nav.style.display = 'flex');
-    };
 }
 
-function initializeJournalGallery() {
-    const journalPages = document.querySelectorAll('.journal-page-card');
+function updateLightboxContent() {
     const lightbox = document.getElementById('lightbox');
-    
-    if (!journalPages.length || !lightbox) return;
-    
-    // Journal page data
-// Journal page data - Updated to match your actual image paths
-const journalData = [
-    {
-        id: 1,
-        image: 'images/gallery/journal/tj2.jpg',  // Changed from 'images/journal/journal1.jpg'
-        title: 'Journal Page 1 - WorldTech Solutions',
-        description: 'First day at WorldTech Information Solutions - Enterprise infrastructure insights',
-        category: ['journal', 'day1'],
-        date: 'November 19, 2025'
-    },
-    {
-        id: 2,
-        image: 'images/gallery/journal/tj3.jpg',  // Changed from 'images/journal/journal2.jpg'
-        title: 'Journal Page 2 - RIVAN IT Cebu',
-        description: 'Second day at RIVAN IT Cebu - Networking and certification training',
-        category: ['journal', 'day2'],
-        date: 'November 20, 2025'
-    },
-    {
-        id: 3,
-        image: 'images/gallery/journal/tj4.jpg',  // Changed from 'images/journal/journal3.jpg'
-        title: 'Journal Page 3 - CodeChum',
-        description: 'CodeChum platform visit - Programming education insights',
-        category: ['journal', 'day2'],
-        date: 'November 20, 2025'
-    },
-    {
-        id: 4,
-        image: 'images/gallery/journal/tj5.jpg',  // Changed from 'images/journal/journal4.jpg'
-        title: 'Journal Page 4 - MATA Technologies',
-        description: 'MATA Technologies visit - VR and digital solutions',
-        category: ['journal', 'day3'],
-        date: 'November 21, 2025'
-    },
-    {
-        id: 5,
-        image: 'images/gallery/journal/tj6.jpg',  // Changed from 'images/journal/journal5.jpg'
-        title: 'Journal Page 5 - Tagbilaran 911',
-        description: 'Tagbilaran 911 visit - Emergency response technology',
-        category: ['journal', 'day4'],
-        date: 'November 22, 2025'
-    },
-    {
-        id: 6,
-        image: 'images/gallery/journal/tj7.jpg',  // Changed from 'images/journal/journal6.jpg'
-        title: 'Journal Page 6 - Impression Sheet',
-        description: 'Impression Sheet',
-        category: ['journal', 'cultural'],
-        date: 'November 22, 2025'
-    }
-];
-    
-    let currentJournalIndex = 0;
-    
-    // Add click events to journal pages
-    journalPages.forEach((page, index) => {
-        page.addEventListener('click', () => openJournalLightbox(index));
-    });
-    
-    function openJournalLightbox(index) {
-        currentJournalIndex = index;
-        updateJournalLightboxContent();
-        lightbox.classList.add('active');
-        document.body.style.overflow = 'hidden';
-        
-        // Show navigation buttons for journal
-        lightbox.querySelectorAll('.lightbox-nav').forEach(nav => nav.style.display = 'flex');
-    }
-    
-    function updateJournalLightboxContent() {
-        const item = journalData[currentJournalIndex];
-        if (!item) return;
-        
-        const lightboxImage = lightbox.querySelector('.lightbox-image');
-        const lightboxTitle = lightbox.querySelector('.lightbox-title');
-        const lightboxDesc = lightbox.querySelector('.lightbox-description');
-        const lightboxDate = lightbox.querySelector('.lightbox-date');
-        const lightboxCategory = lightbox.querySelector('.lightbox-category');
-        
-        // Fade out current content
-        lightboxImage.style.opacity = '0';
-        
-        setTimeout(() => {
-            lightboxImage.src = item.image;
-            lightboxImage.alt = item.title;
-            lightboxTitle.textContent = item.title;
-            lightboxDesc.textContent = item.description;
-            lightboxDate.textContent = item.date;
-            lightboxCategory.textContent = 'Journal Page ' + (currentJournalIndex + 1);
-            
-            // Fade in new content
-            setTimeout(() => {
-                lightboxImage.style.opacity = '1';
-            }, 50);
-        }, 300);
-    }
-    
-    function closeJournalLightbox() {
-        lightbox.classList.remove('active');
-        document.body.style.overflow = '';
-        currentJournalIndex = 0;
-    }
-    
-    function nextJournalPage() {
-        currentJournalIndex = (currentJournalIndex + 1) % journalData.length;
-        updateJournalLightboxContent();
-    }
-    
-    function prevJournalPage() {
-        currentJournalIndex = (currentJournalIndex - 1 + journalData.length) % journalData.length;
-        updateJournalLightboxContent();
-    }
-    
-    // Lightbox navigation for journal
-    const nextBtn = lightbox.querySelector('.lightbox-nav.next');
-    const prevBtn = lightbox.querySelector('.lightbox-nav.prev');
-    const closeBtn = lightbox.querySelector('.lightbox-close');
-    
-    if (nextBtn && prevBtn && closeBtn) {
-        nextBtn.addEventListener('click', nextJournalPage);
-        prevBtn.addEventListener('click', prevJournalPage);
-        closeBtn.addEventListener('click', closeJournalLightbox);
-    }
-    
-    // Keyboard navigation for journal
-    document.addEventListener('keydown', function(e) {
-        if (!lightbox.classList.contains('active')) return;
-        
-        if (e.key === 'Escape') closeJournalLightbox();
-        if (e.key === 'ArrowRight') nextJournalPage();
-        if (e.key === 'ArrowLeft') prevJournalPage();
-    });
+    const item = lightboxItems[lightboxIndex];
+    if (!item) return;
+
+    const image = lightbox.querySelector('.lightbox-image');
+    image.classList.add('swap-out');
+
+    setTimeout(() => {
+        const reveal = () => image.classList.remove('swap-out');
+        image.onload = reveal;
+        image.src = item.image;
+        image.alt = item.title;
+        lightbox.querySelector('.lightbox-title').textContent = item.title;
+        lightbox.querySelector('.lightbox-description').textContent = item.description || '';
+        lightbox.querySelector('.lightbox-date').textContent = item.date || '';
+        lightbox.querySelector('.lightbox-category').textContent =
+            (item.category && item.category[0]) || '';
+
+        // Cached images may not fire onload reliably; reveal regardless.
+        if (image.complete) setTimeout(reveal, 40);
+        setTimeout(reveal, 450);
+    }, 200);
 }
+
+function stepLightbox(direction) {
+    if (lightboxItems.length < 2) return;
+    lightboxIndex = (lightboxIndex + direction + lightboxItems.length) % lightboxItems.length;
+    updateLightboxContent();
+}
+
+function closeLightbox() {
+    const lightbox = document.getElementById('lightbox');
+    lightbox.classList.remove('active');
+    document.body.style.overflow = '';
+    lightboxItems = [];
+    lightboxIndex = 0;
+}
+
+// ==========================================================================
+// GALLERY
+// ==========================================================================
 
 function initializeGallery() {
     const galleryGrid = document.querySelector('.gallery-grid');
-    const lightbox = document.getElementById('lightbox');
-    
-    if (!galleryGrid || !lightbox) return;
-    
-    // Gallery data with local images
+    if (!galleryGrid) return;
+
     const galleryData = [
-        // Day 1 images
-        {
-            id: 1,
-            image: 'images/gallery/worldtech.jpg',
-            title: 'WorldTech Solutions',
-            description: 'Enterprise IT infrastructure tour',
-            category: ['day1', 'it-company'],
-            date: 'Nov 19, 2025'
-        },
-        {
-            id: 2,
-            image: 'images/gallery/baihotel.jpg',
-            title: 'Bai Hotel Cebu',
-            description: 'Cebu Accommodation',
-            category: ['day1', 'accommodation'],
-            date: 'Nov 19, 2025'
-        },
-        {
-            id: 3,
-            image: 'images/gallery/panglao.jpg',
-            title: 'Panglao Vista Suites',
-            description: 'Bohol Accommodation',
-            category: ['day1', 'accommodation'],
-            date: 'Nov 22, 2025'
-        },
-        
-        // Day 2 images
-        {
-            id: 4,
-            image: 'images/gallery/rivanit.jpg',
-            title: 'RIVAN IT Cebu',
-            description: 'IT consulting and business solutions workshop',
-            category: ['day2', 'it-company'],
-            date: 'Nov 20, 2025'
-        },
-        {
-            id: 5,
-            image: 'images/gallery/rivanitcebu.jpg',
-            title: 'RIVAN IT Cebu',
-            description: 'Bus A Group photo',
-            category: ['day2', 'workshop'],
-            date: 'Nov 20, 2025'
-        },
-        {
-            id: 6,
-            image: 'images/gallery/lapulapu.jpg',
-            title: 'Lapu Lapu',
-            description: 'Mactan Shrine Lapu Lapu',
-            category: ['day2', 'cultural'],
-            date: 'Nov 19, 2025'
-        },
-
-        {
-            id: 7,
-            image: 'images/gallery/somaclunch.jpg',
-            title: 'SOMAC Korean Restaurant',
-            description: 'Lunch',
-            category: ['day3', 'lunch'],
-            date: 'Nov 19, 2025'
-        },        
-        
-        // Day 3 images
-
-        {
-            id: 8,
-            image: 'images/gallery/codechum.jpg',
-            title: 'Code Chum',
-            description: 'Educational technology platform demonstration',
-            category: ['day3', 'it-company'],
-            date: 'Nov 20, 2025'
-        },
-        {
-            id: 9,
-            image: 'images/gallery/cit.jpg',
-            title: 'CIT University',
-            description: 'CIT University Visit',
-            category: ['day3', 'workshop'],
-            date: 'Nov 20, 2025'
-        },
-        
-        // Day 4 images
-        {
-            id: 10,
-            image: 'images/gallery/mata.jpg',
-            title: 'MATA Technologies',
-            description: 'Philippine VR, 360° tours, and digital mapping.',
-            category: ['day4', 'it-company'],
-            date: 'Nov 21, 2025'
-        },
-        {
-            id: 11,
-            image: 'images/gallery/loboc.jpg',
-            title: 'Loboc River Cruise',
-            description: 'Tourist attraction',
-            category: ['day4', 'cultural'],
-            date: 'Nov 22, 2025'
-        },
-        {
-            id: 12,
-            image: 'images/gallery/baclayon.jpg',
-            title: 'Baclayon Church',
-            description: 'Baclayon Church',
-            category: ['day4', 'cultural'],
-            date: 'Nov 22, 2025'
-        }
+        { id: 1,  image: 'images/gallery/worldtech.jpg',   title: 'WorldTech Solutions',      description: 'Enterprise IT infrastructure tour',                 category: ['day1', 'it-company'],    date: 'Nov 19, 2025' },
+        { id: 2,  image: 'images/gallery/baihotel.jpg',    title: 'Bai Hotel Cebu',           description: 'Cebu Accommodation',                                category: ['day1', 'accommodation'], date: 'Nov 19, 2025' },
+        { id: 3,  image: 'images/gallery/panglao.jpg',     title: 'Panglao Vista Suites',     description: 'Bohol Accommodation',                               category: ['day1', 'accommodation'], date: 'Nov 22, 2025' },
+        { id: 4,  image: 'images/gallery/rivanit.jpg',     title: 'RIVAN IT Cebu',            description: 'IT consulting and business solutions workshop',     category: ['day2', 'it-company'],    date: 'Nov 20, 2025' },
+        { id: 5,  image: 'images/gallery/rivanitcebu.jpg', title: 'RIVAN IT Cebu',            description: 'Bus A Group photo',                                 category: ['day2', 'workshop'],      date: 'Nov 20, 2025' },
+        { id: 6,  image: 'images/gallery/lapulapu.jpg',    title: 'Lapu Lapu',                description: 'Mactan Shrine Lapu Lapu',                           category: ['day2', 'cultural'],      date: 'Nov 19, 2025' },
+        { id: 7,  image: 'images/gallery/somaclunch.jpg',  title: 'SOMAC Korean Restaurant',  description: 'Lunch',                                             category: ['day3', 'lunch'],         date: 'Nov 19, 2025' },
+        { id: 8,  image: 'images/gallery/codechum.jpg',    title: 'Code Chum',                description: 'Educational technology platform demonstration',     category: ['day3', 'it-company'],    date: 'Nov 20, 2025' },
+        { id: 9,  image: 'images/gallery/cit.jpg',         title: 'CIT University',           description: 'CIT University Visit',                              category: ['day3', 'workshop'],      date: 'Nov 20, 2025' },
+        { id: 10, image: 'images/gallery/mata.jpg',        title: 'MATA Technologies',        description: 'Philippine VR, 360° tours, and digital mapping.', category: ['day4', 'it-company'], date: 'Nov 21, 2025' },
+        { id: 11, image: 'images/gallery/loboc.jpg',       title: 'Loboc River Cruise',       description: 'Tourist attraction',                                category: ['day4', 'cultural'],      date: 'Nov 22, 2025' },
+        { id: 12, image: 'images/gallery/baclayon.jpg',    title: 'Baclayon Church',          description: 'Baclayon Church',                                   category: ['day4', 'cultural'],      date: 'Nov 22, 2025' }
     ];
-    
-    // Fallback images from Unsplash if local images don't exist
-    const fallbackImages = [
-        'https://images.unsplash.com/photo-1497366754035-f200968a6e72?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80',
-        'https://images.unsplash.com/photo-1552664730-d307ca884978?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80',
-        'https://images.unsplash.com/photo-1551434678-e076c223a692?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80',
-        'https://images.unsplash.com/photo-1573848953297-3fd5c50c5f41?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80',
-        'https://images.unsplash.com/photo-1544551763-46a013bb70d5?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80',
-        'https://images.unsplash.com/photo-1566073771259-6a8506099945?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80'
+
+    const additionalImages = [
+        { id: 13, image: 'images/gallery/chocolate.jpg',  title: 'Chocolate Hills',  description: 'Bohol-bound tour memory',            category: ['cultural'], date: 'Nov 22, 2025' },
+        { id: 14, image: 'images/gallery/tagbilaran.jpg', title: 'Tagbilaran 911',   description: 'Local emergency response system',    category: ['visit'],    date: 'Nov 22, 2025' }
     ];
-    
-    // Function to check if image exists
-    async function checkImageExists(url) {
-        try {
-            const response = await fetch(url, { method: 'HEAD' });
-            return response.ok;
-        } catch (error) {
-            return false;
-        }
-    }
-    
-    // Render gallery items with fallback
-    async function renderGallery(items) {
+
+    function renderGallery(items) {
         galleryGrid.innerHTML = '';
-        
-        for (let i = 0; i < items.length; i++) {
-            const item = items[i];
-            let finalImage = item.image;
-            
-            // Check if local image exists, otherwise use fallback
-            if (item.image.startsWith('images/')) {
-                const exists = await checkImageExists(item.image);
-                if (!exists) {
-                    // Use a fallback image from Unsplash
-                    finalImage = fallbackImages[i % fallbackImages.length];
-                }
-            }
-            
+        items.forEach((item, index) => {
             const galleryItem = document.createElement('div');
             galleryItem.className = 'gallery-item';
-            galleryItem.dataset.category = item.category.join(' ');
-            galleryItem.dataset.id = item.id;
-            
-            galleryItem.innerHTML = `
-                <img src="${finalImage}" alt="${item.title}" loading="lazy">
-                <div class="gallery-overlay">
-                    <div class="overlay-content">
-                        <h3>${item.title}</h3>
-                        <p>${item.description}</p>
-                    </div>
-                    <button class="gallery-expand">
-                        <i class="fas fa-expand"></i>
-                    </button>
-                </div>
-            `;
-            
+            galleryItem.innerHTML = `<img src="${item.image}" alt="${item.title}" loading="lazy">`;
+            galleryItem.addEventListener('click', () => openLightbox(items, index));
             galleryGrid.appendChild(galleryItem);
-        }
-        
-        // Add click events to expand buttons
-        document.querySelectorAll('.gallery-expand').forEach((btn, index) => {
-            btn.addEventListener('click', () => openLightbox(index, items));
-        });
-        
-        // Add click events to gallery items
-        document.querySelectorAll('.gallery-item').forEach((item, index) => {
-            item.addEventListener('click', () => openLightbox(index, items));
         });
     }
-    
-    // Lightbox functionality
-    let currentLightboxIndex = 0;
-    let currentLightboxItems = [];
-    
-    function openLightbox(index, items) {
-        currentLightboxIndex = index;
-        currentLightboxItems = items;
-        
-        updateLightboxContent();
-        lightbox.classList.add('active');
-        document.body.style.overflow = 'hidden';
-        
-        // Show navigation buttons for gallery
-        lightbox.querySelectorAll('.lightbox-nav').forEach(nav => nav.style.display = 'flex');
-    }
-    
-    function updateLightboxContent() {
-        const item = currentLightboxItems[currentLightboxIndex];
-        if (!item) return;
-        
-        const lightboxImage = lightbox.querySelector('.lightbox-image');
-        const lightboxTitle = lightbox.querySelector('.lightbox-title');
-        const lightboxDesc = lightbox.querySelector('.lightbox-description');
-        const lightboxDate = lightbox.querySelector('.lightbox-date');
-        const lightboxCategory = lightbox.querySelector('.lightbox-category');
-        
-        // Fade out current content
-        lightboxImage.style.opacity = '0';
-        
-        setTimeout(() => {
-            // Check if we need to use fallback for lightbox too
-            let finalImage = item.image;
-            if (item.image.startsWith('images/')) {
-                // For simplicity, we'll use the same image
-                finalImage = item.image;
-            }
-            
-            lightboxImage.src = finalImage;
-            lightboxImage.alt = item.title;
-            lightboxTitle.textContent = item.title;
-            lightboxDesc.textContent = item.description;
-            lightboxDate.textContent = item.date;
-            
-            // Fade in new content
-            setTimeout(() => {
-                lightboxImage.style.opacity = '1';
-            }, 50);
-        }, 300);
-    }
-    
-    function closeLightbox() {
-        lightbox.classList.remove('active');
-        document.body.style.overflow = '';
-        currentLightboxIndex = 0;
-        currentLightboxItems = [];
-    }
-    
-    function nextImage() {
-        currentLightboxIndex = (currentLightboxIndex + 1) % currentLightboxItems.length;
-        updateLightboxContent();
-    }
-    
-    function prevImage() {
-        currentLightboxIndex = (currentLightboxIndex - 1 + currentLightboxItems.length) % currentLightboxItems.length;
-        updateLightboxContent();
-    }
-    
-    // Lightbox navigation
-    lightbox.querySelector('.lightbox-close').addEventListener('click', closeLightbox);
-    lightbox.querySelector('.lightbox-nav.next').addEventListener('click', nextImage);
-    lightbox.querySelector('.lightbox-nav.prev').addEventListener('click', prevImage);
-    
-    // Keyboard navigation
-    document.addEventListener('keydown', function(e) {
-        if (!lightbox.classList.contains('active')) return;
-        
-        if (e.key === 'Escape') closeLightbox();
-        if (e.key === 'ArrowRight') nextImage();
-        if (e.key === 'ArrowLeft') prevImage();
-    });
-    
-    // Close lightbox on background click
-    lightbox.addEventListener('click', function(e) {
-        if (e.target === lightbox) {
-            closeLightbox();
-        }
-    });
-    
-    // Load more functionality
+
     const loadMoreBtn = document.querySelector('.btn-load');
-    if (loadMoreBtn) {
-        loadMoreBtn.addEventListener('click', function() {
-            // Additional images for load more
-            const additionalImages = [
-                {
-                    id: galleryData.length + 1,
-                    image: 'images/gallery/chocolate.jpg',
-                    title: 'Additional Tour Memory',
-                    description: 'bound',
-                    category: ['all'],
-                    date: 'Nov 22, 2025'
-                },
-                {
-                    id: galleryData.length + 2,
-                    image: 'images/gallery/tagbilaran.jpg',
-                    title: 'Tagbilaran 911',
-                    description: 'Local emergency response system',
-                    category: ['visit'],
-                    date: 'Nov 22, 2025'
-                }
-            ];
-            
-            galleryData.push(...additionalImages);
-            renderGallery(galleryData);
-            
-            // Update button text
-            this.innerHTML = '<i class="fas fa-check"></i><span>All Photos Loaded</span>';
-            this.disabled = true;
-        });
-    }
-    
-    // Initial render
+    loadMoreBtn?.addEventListener('click', function () {
+        galleryData.push(...additionalImages);
+        renderGallery(galleryData);
+        this.textContent = 'all photos loaded';
+        this.disabled = true;
+    });
+
     renderGallery(galleryData);
 }
 
-function initializeBackToTop() {
-    const backToTopBtn = document.getElementById('backToTop');
-    
-    if (!backToTopBtn) return;
-    
-    window.addEventListener('scroll', function() {
-        if (window.pageYOffset > 300) {
-            backToTopBtn.classList.add('visible');
-        } else {
-            backToTopBtn.classList.remove('visible');
-        }
+// ==========================================================================
+// TOUR JOURNAL
+// ==========================================================================
+
+function initializeJournalGallery() {
+    const journalRows = document.querySelectorAll('.journal-page-card');
+    if (!journalRows.length) return;
+
+    const journalData = [
+        { id: 1, image: 'images/gallery/journal/tj2.jpg', title: 'Journal Page 1 - WorldTech Solutions', description: 'First day at WorldTech Information Solutions - Enterprise infrastructure insights', category: ['journal'], date: 'November 19, 2025' },
+        { id: 2, image: 'images/gallery/journal/tj3.jpg', title: 'Journal Page 2 - RIVAN IT Cebu',       description: 'Second day at RIVAN IT Cebu - Networking and certification training',              category: ['journal'], date: 'November 20, 2025' },
+        { id: 3, image: 'images/gallery/journal/tj4.jpg', title: 'Journal Page 3 - CodeChum',            description: 'CodeChum platform visit - Programming education insights',                        category: ['journal'], date: 'November 20, 2025' },
+        { id: 4, image: 'images/gallery/journal/tj5.jpg', title: 'Journal Page 4 - MATA Technologies',   description: 'MATA Technologies visit - VR and digital solutions',                              category: ['journal'], date: 'November 21, 2025' },
+        { id: 5, image: 'images/gallery/journal/tj6.jpg', title: 'Journal Page 5 - Tagbilaran 911',      description: 'Tagbilaran 911 visit - Emergency response technology',                            category: ['journal'], date: 'November 22, 2025' },
+        { id: 6, image: 'images/gallery/journal/tj7.jpg', title: 'Journal Page 6 - Impression Sheet',    description: 'Impression Sheet',                                                                 category: ['journal'], date: 'November 22, 2025' }
+    ];
+
+    journalRows.forEach((row, index) => {
+        row.addEventListener('click', () => openLightbox(journalData, index));
     });
-    
-    backToTopBtn.addEventListener('click', function() {
-        window.scrollTo({
-            top: 0,
-            behavior: 'smooth'
+}
+
+// ==========================================================================
+// SINGLE CLICKABLE IMAGES (profile, certificate)
+// ==========================================================================
+
+function initializeClickableImages() {
+    document.querySelectorAll('.clickable-image').forEach(el => {
+        el.addEventListener('click', function () {
+            openLightbox([{
+                image: `images/${this.getAttribute('data-image')}`,
+                title: this.getAttribute('data-title'),
+                description: this.getAttribute('data-description'),
+                category: [''],
+                date: ''
+            }], 0);
         });
     });
 }
 
-function initializeAnimations() {
-    // Initialize Intersection Observer for scroll animations
+// ==========================================================================
+// BACK TO TOP
+// ==========================================================================
+
+function initializeBackToTop() {
+    const backToTopBtn = document.getElementById('backToTop');
+    if (!backToTopBtn) return;
+
+    window.addEventListener('scroll', function () {
+        backToTopBtn.classList.toggle('visible', window.pageYOffset > 400);
+    });
+
+    backToTopBtn.addEventListener('click', function () {
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+    });
+}
+
+// ==========================================================================
+// SCROLL FADE-INS
+// ==========================================================================
+
+function initializeFadeIns() {
+    const elements = document.querySelectorAll('[data-fade]');
+    if (!elements.length || !('IntersectionObserver' in window)) return;
+
     const observer = new IntersectionObserver((entries) => {
         entries.forEach(entry => {
             if (entry.isIntersecting) {
-                entry.target.classList.add('animate-in');
-                
-                // Add delay for staggered animations
-                const delay = entry.target.dataset.delay || 0;
+                const el = entry.target;
+                el.style.opacity = '1';
+                el.style.transform = 'translateY(0)';
+                // Clear the inline animation styles once revealed so CSS
+                // hover/active transforms aren't stuck on the slow transition.
                 setTimeout(() => {
-                    entry.target.style.opacity = '1';
-                    entry.target.style.transform = 'translateY(0)';
-                }, delay);
+                    el.style.transition = '';
+                    el.style.transform = '';
+                    el.style.opacity = '';
+                }, 600);
+                observer.unobserve(el);
             }
         });
-    }, {
-        threshold: 0.1,
-        rootMargin: '0px 0px -100px 0px'
-    });
-    
-    // Observe elements for animation
-    document.querySelectorAll('.feature-card, .gallery-item, .journal-page-card, .certificate-card').forEach((el, index) => {
+    }, { threshold: 0.15, rootMargin: '0px 0px -40px 0px' });
+
+    elements.forEach(el => {
         el.style.opacity = '0';
-        el.style.transform = 'translateY(20px)';
-        el.style.transition = 'all 0.6s ease';
-        el.dataset.delay = index * 100;
+        el.style.transform = 'translateY(14px)';
+        el.style.transition = 'opacity 0.5s ease, transform 0.5s ease';
         observer.observe(el);
     });
 }
 
-function initializeParticles() {
-    // Additional particles for sections
-    const sections = document.querySelectorAll('.section-dark');
-    
-    sections.forEach(section => {
-        const particlesContainer = document.createElement('div');
-        particlesContainer.className = 'section-particles';
-        particlesContainer.style.cssText = `
-            position: absolute;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
-            pointer-events: none;
-            z-index: 0;
-        `;
-        
-        section.style.position = 'relative';
-        section.appendChild(particlesContainer);
-        
-        // Create particles
-        for (let i = 0; i < 20; i++) {
-            const particle = document.createElement('div');
-            particle.style.cssText = `
-                position: absolute;
-                width: ${Math.random() * 4 + 1}px;
-                height: ${Math.random() * 4 + 1}px;
-                background: rgba(76, 201, 240, ${Math.random() * 0.2 + 0.05});
-                border-radius: 50%;
-                left: ${Math.random() * 100}%;
-                top: ${Math.random() * 100}%;
-                animation: float ${Math.random() * 20 + 10}s linear infinite ${Math.random() * 5}s;
-            `;
-            particlesContainer.appendChild(particle);
-        }
-    });
-    
-    // Add float animation
-    const style = document.createElement('style');
-    style.textContent = `
-        @keyframes float {
-            0% { transform: translateY(0) rotate(0deg); }
-            100% { transform: translateY(-100px) rotate(180deg); }
-        }
-    `;
-    document.head.appendChild(style);
-}
-
 // ==========================================================================
-// 2. EVENT LISTENER SETUP
+// TYPING TEST
 // ==========================================================================
 
-function setupEventListeners() {
-    // Window resize events
-    window.addEventListener('resize', debounce(handleResize, 250));
-    
-    // Keyboard shortcuts
-    document.addEventListener('keydown', handleKeyboardShortcuts);
-    
-    // Click outside to close mobile menu
-    document.addEventListener('click', handleClickOutside);
-}
+function initializeTypingTest() {
+    const overlay = document.getElementById('typingOverlay');
+    if (!overlay) return;
 
-function debounce(func, wait) {
-    let timeout;
-    return function executedFunction(...args) {
-        const later = () => {
-            clearTimeout(timeout);
-            func(...args);
-        };
-        clearTimeout(timeout);
-        timeout = setTimeout(later, wait);
-    };
-}
+    const wordsEl = document.getElementById('typingWords');
+    const wpmEl = document.getElementById('typingWpm');
+    const accEl = document.getElementById('typingAcc');
+    const timeEl = document.getElementById('typingTime');
+    const keyboardEl = document.getElementById('typingKeyboard');
+    const input = document.getElementById('typingInput');
+    const trigger = document.getElementById('typingTrigger');
+    const closeBtn = document.getElementById('typingClose');
 
-function handleResize() {
-    // Update any layout-dependent elements
-    updateResponsiveElements();
-}
+    const WORDS = (
+        'the be to of and a in that have it for not on with he as you do at this but his by from they ' +
+        'we say her she or an will my one all would there their what so up out if about who get which ' +
+        'go me when make can like time no just him know take people into year your good some could ' +
+        'them see other than then now look only come its over think also back after use two how our ' +
+        'work first well way even new want because any these give day most us is was are been has had ' +
+        'were said did having may should call world over school still try last ask need too feel ' +
+        'three state never become between high really something most another much family own leave ' +
+        'put old while mean keep student great same big group begin seem country help talk where turn ' +
+        'problem every start hand might show part against place such again few case week company ' +
+        'system each right program hear question during play run small number off always move night ' +
+        'live point believe hold today bring happen next without before large all million must home ' +
+        'under water room write mother area national money story young fact month different lot study ' +
+        'book eye job word though business issue side kind four head far black both long house yes ' +
+        'since provide service around friend important father sit away until power hour game often ' +
+        'yet line end among ever stand bad lose however member pay law meet car city almost include ' +
+        'continue set later community name five once white least learn real change team minute best ' +
+        'several idea kid body information nothing ago lead social understand whether watch together ' +
+        'follow parent stop face anything create public already speak others read level allow add ' +
+        'office spend door health person art sure war history party within grow result open morning ' +
+        'walk reason low win research girl guy early food moment himself air teacher force offer'
+    ).split(/\s+/).filter(Boolean);
 
-function handleKeyboardShortcuts(e) {
-    // Escape to close lightbox/mobile menu
-    if (e.key === 'Escape') {
-        const lightbox = document.getElementById('lightbox');
-        if (lightbox?.classList.contains('active')) {
-            lightbox.classList.remove('active');
-            document.body.style.overflow = '';
-        }
-        
-        const mobileMenu = document.querySelector('.nav-wrapper.active');
-        if (mobileMenu) {
-            document.getElementById('mobileToggle')?.classList.remove('active');
-            mobileMenu.classList.remove('active');
-            document.body.style.overflow = '';
-        }
+    const WORD_COUNT = 40;
+
+    let target = '';
+    let chars = [];
+    let wordsInner = null;
+    let pos = 0;
+    let correctChars = 0;
+    let keystrokes = 0;
+    let correctKeystrokes = 0;
+    let started = false;
+    let finished = false;
+    let startTime = 0;
+    let timerId = null;
+
+    buildKeyboard();
+
+    function buildKeyboard() {
+        keyboardEl.innerHTML = '';
+        ['qwertyuiop', 'asdfghjkl', 'zxcvbnm'].forEach(rowKeys => {
+            const row = document.createElement('div');
+            row.className = 'kb-row';
+            rowKeys.split('').forEach(k => {
+                const key = document.createElement('div');
+                key.className = 'kb-key';
+                key.dataset.key = k;
+                key.textContent = k;
+                row.appendChild(key);
+            });
+            keyboardEl.appendChild(row);
+        });
+        const spaceRow = document.createElement('div');
+        spaceRow.className = 'kb-row';
+        const space = document.createElement('div');
+        space.className = 'kb-key space';
+        space.dataset.key = ' ';
+        space.textContent = 'SPACE';
+        spaceRow.appendChild(space);
+        keyboardEl.appendChild(spaceRow);
     }
-}
 
-function handleClickOutside(e) {
-    const mobileToggle = document.getElementById('mobileToggle');
-    const navWrapper = document.querySelector('.nav-wrapper');
-    
-    if (mobileToggle && navWrapper && 
-        !mobileToggle.contains(e.target) && 
-        !navWrapper.contains(e.target) &&
-        navWrapper.classList.contains('active')) {
-        
-        mobileToggle.classList.remove('active');
-        navWrapper.classList.remove('active');
+    function setKeyState(key, pressed) {
+        const k = key === ' ' ? ' ' : key.toLowerCase();
+        const el = keyboardEl.querySelector(`.kb-key[data-key="${k}"]`);
+        if (el) el.classList.toggle('pressed', pressed);
+    }
+
+    function clearPressed() {
+        keyboardEl.querySelectorAll('.kb-key.pressed').forEach(el => el.classList.remove('pressed'));
+    }
+
+    function newTest() {
+        const picked = [];
+        for (let i = 0; i < WORD_COUNT; i++) {
+            picked.push(WORDS[Math.floor(Math.random() * WORDS.length)]);
+        }
+        target = picked.join(' ');
+
+        wordsEl.innerHTML = '';
+        wordsEl.classList.remove('done');
+        wordsInner = document.createElement('div');
+        wordsInner.className = 'typing-words-inner';
+        wordsEl.appendChild(wordsInner);
+        chars = target.split('').map(ch => {
+            const span = document.createElement('span');
+            span.className = 'char';
+            span.textContent = ch;
+            wordsInner.appendChild(span);
+            return span;
+        });
+
+        pos = 0;
+        correctChars = 0;
+        keystrokes = 0;
+        correctKeystrokes = 0;
+        started = false;
+        finished = false;
+        clearInterval(timerId);
+        timerId = null;
+
+        wpmEl.textContent = '0';
+        accEl.textContent = '100%';
+        timeEl.textContent = '0s';
+
+        chars[0].classList.add('current');
+        wordsInner.style.transform = 'translateY(0)';
+    }
+
+    function updateStats() {
+        if (started && !finished) {
+            const seconds = Math.floor((Date.now() - startTime) / 1000);
+            timeEl.textContent = seconds + 's';
+            const minutes = (Date.now() - startTime) / 60000;
+            if (minutes > 0) {
+                wpmEl.textContent = String(Math.round((correctChars / 5) / minutes));
+            }
+        }
+        accEl.textContent = keystrokes
+            ? Math.round((correctKeystrokes / keystrokes) * 100) + '%'
+            : '100%';
+    }
+
+    function updateScroll() {
+        const span = chars[Math.min(pos, chars.length - 1)];
+        if (!span || !wordsInner) return;
+        const lineHeight = parseFloat(getComputedStyle(wordsEl).lineHeight) || 38;
+        wordsInner.style.transform =
+            'translateY(' + (-Math.max(0, span.offsetTop - lineHeight)) + 'px)';
+    }
+
+    function finish() {
+        clearInterval(timerId);
+        timerId = null;
+        updateStats();
+        finished = true;
+        wordsEl.classList.add('done');
+    }
+
+    function openTyping() {
+        overlay.classList.add('active');
+        overlay.setAttribute('aria-hidden', 'false');
+        document.body.style.overflow = 'hidden';
+        newTest();
+        setTimeout(() => input.focus(), 60);
+    }
+
+    function closeTyping() {
+        overlay.classList.remove('active');
+        overlay.setAttribute('aria-hidden', 'true');
         document.body.style.overflow = '';
+        clearInterval(timerId);
+        timerId = null;
+        clearPressed();
+        input.blur();
     }
+
+    function processChar(ch) {
+        if (finished || !chars[pos]) return;
+
+        if (!started) {
+            started = true;
+            startTime = Date.now();
+            timerId = setInterval(updateStats, 250);
+        }
+
+        const span = chars[pos];
+        keystrokes++;
+        if (ch === target[pos]) {
+            span.classList.add('correct');
+            correctChars++;
+            correctKeystrokes++;
+        } else {
+            span.classList.add('wrong');
+        }
+        span.classList.remove('current');
+        pos++;
+
+        if (pos >= target.length) {
+            finish();
+            return;
+        }
+
+        chars[pos].classList.add('current');
+        updateScroll();
+        updateStats();
+    }
+
+    function doBackspace() {
+        if (finished || pos === 0) return;
+        if (chars[pos]) chars[pos].classList.remove('current');
+        pos--;
+        const span = chars[pos];
+        if (span.classList.contains('correct')) correctChars--;
+        span.classList.remove('correct', 'wrong');
+        span.classList.add('current');
+        updateScroll();
+        updateStats();
+    }
+
+    function handleKey(e) {
+        if (!overlay.classList.contains('active')) {
+            // Alt+T opens the test from anywhere
+            if (e.altKey && (e.code === 'KeyT' || e.key === 't' || e.key === 'T')) {
+                e.preventDefault();
+                openTyping();
+            }
+            return;
+        }
+
+        if (e.key === 'Escape') {
+            e.preventDefault();
+            closeTyping();
+            return;
+        }
+        if (e.key === 'Tab') {
+            e.preventDefault();
+            newTest();
+            return;
+        }
+
+        setKeyState(e.key, true);
+
+        if (e.key === 'Backspace') {
+            e.preventDefault();
+            doBackspace();
+            return;
+        }
+
+        if (e.key.length !== 1 || e.altKey || e.ctrlKey || e.metaKey) return;
+        e.preventDefault();
+        processChar(e.key);
+    }
+
+    document.addEventListener('keydown', handleKey);
+    document.addEventListener('keyup', function (e) {
+        setKeyState(e.key, false);
+    });
+
+    // Fallback for keyboards that don't emit per-key keydown events
+    // (mobile virtual keyboards, IME/insertText input). Desktop keydown
+    // calls preventDefault(), so no double handling happens here.
+    input.addEventListener('input', function (e) {
+        if (!overlay.classList.contains('active')) {
+            input.value = '';
+            return;
+        }
+        if (e.inputType === 'deleteContentBackward') {
+            doBackspace();
+        } else {
+            const data = e.data || input.value;
+            for (const ch of data) processChar(ch);
+        }
+        input.value = '';
+    });
+
+    trigger?.addEventListener('click', openTyping);
+    closeBtn?.addEventListener('click', closeTyping);
+
+    // Keep the hidden input focused (mobile keyboards) while the overlay is open
+    overlay.addEventListener('click', function (e) {
+        if (e.target.closest('.typing-close')) return;
+        if (overlay.classList.contains('active')) input.focus();
+    });
 }
 
 // ==========================================================================
-// 3. CONTENT LOADING FUNCTIONS
+// PIXEL CAT — walks along the footer line.
+// Scrolling scares it into a Halloween-cat stance; clicking it triggers
+// zoomies. Drawn with box-shadow pixels in currentColor, so it is black
+// in light theme and white in dark theme automatically.
 // ==========================================================================
 
-function loadInitialContent() {
-    // Initialize any lazy-loaded content
-    initializeLazyLoad();
-}
+function initializePixelCat() {
+    const home = document.querySelector('.footer .container');
+    if (!home) return;
 
-function initializeLazyLoad() {
-    // Lazy load images
-    const lazyImages = document.querySelectorAll('img[data-src]');
-    
+    const SCALE = 2;
+    const COLS = 16;
+    const ROWS = 13;
+
+    const FRAMES = {
+        walkA: [
+            '................',
+            '................',
+            '..........#..#..',
+            '..........####..',
+            '..........####..',
+            '.#.........###..',
+            '.#.......#####..',
+            '..#.....######..',
+            '..############..',
+            '..############..',
+            '...##########...',
+            '...##.....##....',
+            '..##........##..'
+        ],
+        walkB: [
+            '................',
+            '................',
+            '..........#..#..',
+            '..........####..',
+            '..........####..',
+            '..#........###..',
+            '.##......#####..',
+            '..#.....######..',
+            '..############..',
+            '..############..',
+            '...##########...',
+            '....##...##.....',
+            '....##...##.....'
+        ],
+        scare: [
+            '..#.............',
+            '..#.............',
+            '...#...####.....',
+            '...#..######..#.',
+            '....#########.##',
+            '....############',
+            '.....###########',
+            '.....##########.',
+            '.....#########..',
+            '....##########..',
+            '....##.....##...',
+            '....##.....##...',
+            '...###....###...'
+        ],
+        runA: [
+            '................',
+            '................',
+            '..........#..#..',
+            '..........####..',
+            '..........####..',
+            '#...........##..',
+            '##.........####.',
+            '.##############.',
+            '.##############.',
+            '..############..',
+            '.###........###.',
+            '##............##',
+            '................'
+        ],
+        runB: [
+            '................',
+            '................',
+            '..........#..#..',
+            '..........####..',
+            '..........####..',
+            '.#..........##..',
+            '.##.........####',
+            '..##############',
+            '..##############',
+            '...###########..',
+            '....###..###....',
+            '....##....##....',
+            '................'
+        ]
+    };
+
+    function toShadow(map) {
+        const parts = [];
+        map.forEach((row, y) => {
+            for (let x = 0; x < row.length; x++) {
+                if (row[x] === '#') {
+                    parts.push((x * SCALE) + 'px ' + (y * SCALE) + 'px');
+                }
+            }
+        });
+        return parts.join(', ');
+    }
+
+    const SHADOWS = {};
+    Object.keys(FRAMES).forEach(name => { SHADOWS[name] = toShadow(FRAMES[name]); });
+
+    const cat = document.createElement('div');
+    cat.className = 'pixel-cat';
+    cat.setAttribute('aria-hidden', 'true');
+    const sprite = document.createElement('div');
+    sprite.className = 'pixel-cat-sprite';
+    cat.appendChild(sprite);
+    home.appendChild(cat);
+
+    const W = COLS * SCALE;
+    const H = ROWS * SCALE;
+    cat.style.width = W + 'px';
+    cat.style.height = H + 'px';
+    cat.style.top = (1 - H) + 'px'; // feet resting on the footer's top hairline
+
+    let x = 16;
+    let dir = 1;                    // 1 → walking right, -1 → walking left
+    let mode = 'walk';              // walk | scare | run
+    let flip = false;               // frame alternator
+    let frameTimer = 0;
+    let lastTime = 0;
+    let runUntil = 0;
+    let rafId = null;
+    let footerVisible = false;
+    let scareTimer = null;
+
+    const SPEED = { walk: 22, run: 200 };      // px per second
+    const FRAME_MS = { walk: 240, run: 90 };   // frame swap cadence
+
+    function applyFrame() {
+        let s;
+        if (mode === 'scare') s = SHADOWS.scare;
+        else if (mode === 'run') s = flip ? SHADOWS.runA : SHADOWS.runB;
+        else s = flip ? SHADOWS.walkA : SHADOWS.walkB;
+        sprite.style.boxShadow = s;
+    }
+
+    function tick(now) {
+        rafId = requestAnimationFrame(tick);
+        if (!lastTime) lastTime = now;
+        const dt = Math.min(64, now - lastTime);
+        lastTime = now;
+
+        if (mode === 'run' && now >= runUntil) {
+            mode = 'walk';
+            frameTimer = 0;
+            applyFrame();
+        }
+
+        if (mode !== 'scare') {
+            x += dir * SPEED[mode] * dt / 1000;
+            const maxX = Math.max(0, home.clientWidth - W);
+            if (x <= 0) { x = 0; dir = 1; }
+            else if (x >= maxX) { x = maxX; dir = -1; }
+
+            frameTimer += dt;
+            if (frameTimer >= FRAME_MS[mode]) {
+                frameTimer = 0;
+                flip = !flip;
+                applyFrame();
+            }
+        }
+
+        cat.style.transform = 'translate3d(' + x + 'px,0,0) scaleX(' + dir + ')';
+    }
+
+    // Scrolling startles the cat into its Halloween stance
+    window.addEventListener('scroll', function () {
+        if (!footerVisible || mode === 'run') return;
+        if (mode !== 'scare') {
+            mode = 'scare';
+            applyFrame();
+        }
+        clearTimeout(scareTimer);
+        scareTimer = setTimeout(function () {
+            if (mode === 'scare') {
+                mode = 'walk';
+                frameTimer = 0;
+                applyFrame();
+            }
+        }, 800);
+    }, { passive: true });
+
+    // Clicking the cat gives it the zoomies
+    cat.addEventListener('click', function () {
+        clearTimeout(scareTimer);
+        mode = 'run';
+        runUntil = performance.now() + 1600;
+        frameTimer = FRAME_MS.run;
+        applyFrame();
+    });
+
+    // Only animate while the footer is on screen
     if ('IntersectionObserver' in window) {
-        const imageObserver = new IntersectionObserver((entries) => {
-            entries.forEach(entry => {
-                if (entry.isIntersecting) {
-                    const img = entry.target;
-                    img.src = img.dataset.src;
-                    img.removeAttribute('data-src');
-                    imageObserver.unobserve(img);
+        const io = new IntersectionObserver(function (entries) {
+            entries.forEach(function (entry) {
+                footerVisible = entry.isIntersecting;
+                if (footerVisible && rafId === null) {
+                    lastTime = 0;
+                    rafId = requestAnimationFrame(tick);
+                } else if (!footerVisible && rafId !== null) {
+                    cancelAnimationFrame(rafId);
+                    rafId = null;
                 }
             });
         });
-        
-        lazyImages.forEach(img => imageObserver.observe(img));
+        io.observe(home);
     } else {
-        // Fallback for older browsers
-        lazyImages.forEach(img => {
-            img.src = img.dataset.src;
+        rafId = requestAnimationFrame(tick);
+    }
+
+    applyFrame();
+}
+
+// ==========================================================================
+// PDF CV GENERATOR
+// ==========================================================================
+
+function generateCV(btn) {
+    if (typeof html2pdf === 'undefined') {
+        alert('PDF library is still loading. Please try again in a moment.');
+        return;
+    }
+
+    const originalHTML = btn.innerHTML;
+    btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i><span>generating...</span>';
+    btn.disabled = true;
+
+    const dateEl = document.getElementById('cv-gen-date');
+    if (dateEl) {
+        dateEl.textContent = new Date().toLocaleDateString('en-US', {
+            year: 'numeric', month: 'long', day: 'numeric'
         });
     }
-}
 
-// ==========================================================================
-// UTILITY FUNCTIONS
-// ==========================================================================
+    const template = document.getElementById('cv-template');
+    template.classList.add('pdf-mode');
 
-function updateResponsiveElements() {
-    // Update any elements that need recalculation on resize
-    const heroCanvas = document.getElementById('heroCanvas');
-    if (heroCanvas) {
-        heroCanvas.width = window.innerWidth;
-        heroCanvas.height = window.innerHeight;
-    }
-}
-
-// Export functions for debugging (optional)
-if (typeof window !== 'undefined') {
-    window.portfolio = {
-        initializePreloader,
-        initializeNavigation,
-        initializeHero,
-        initializeStats,
-        initializeGallery,
-        initializeBackToTop,
-        initializeAnimations,
-        initializeParticles,
-        initializeClickableImages,
-        initializeJournalGallery
+    const options = {
+        margin:      [0, 0, 0, 0],
+        filename:    'Jimwel-Alferez-CV.pdf',
+        image:       { type: 'jpeg', quality: 0.98 },
+        html2canvas: {
+            scale:           2,
+            useCORS:         true,
+            letterRendering: true,
+            backgroundColor: '#ffffff'
+        },
+        jsPDF: {
+            unit:        'mm',
+            format:      'a4',
+            orientation: 'portrait',
+            compress:    true
+        },
+        pagebreak: { mode: ['avoid-all', 'css', 'legacy'] }
     };
+
+    html2pdf()
+        .set(options)
+        .from(template)
+        .save()
+        .then(() => {
+            template.classList.remove('pdf-mode');
+            btn.innerHTML = '<i class="fas fa-check"></i><span>downloaded!</span>';
+            setTimeout(() => {
+                btn.innerHTML = originalHTML;
+                btn.disabled = false;
+            }, 2500);
+        })
+        .catch(() => {
+            template.classList.remove('pdf-mode');
+            btn.innerHTML = originalHTML;
+            btn.disabled = false;
+            alert('Could not generate PDF. Please try again.');
+        });
 }
