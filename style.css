@@ -202,6 +202,11 @@ section {
   border-color: var(--border);
 }
 
+/* Sidebar-only theme button (shown when the nav moves to the left rail) */
+.sidebar-theme {
+  display: none;
+}
+
 .mobile-toggle {
   display: none;
   flex-direction: column;
@@ -223,6 +228,62 @@ section {
 .mobile-toggle.active span:nth-child(1) { transform: translateY(6.5px) rotate(45deg); }
 .mobile-toggle.active span:nth-child(2) { opacity: 0; }
 .mobile-toggle.active span:nth-child(3) { transform: translateY(-6.5px) rotate(-45deg); }
+
+/* Wide screens: nav links + theme live in the empty left margin */
+@media (min-width: 1024px) {
+  .nav-wrapper {
+    /* The navbar's backdrop-filter makes it the containing block for
+       fixed children, so use viewport units rather than percentages. */
+    position: fixed;
+    left: max(28px, calc((100vw - var(--col)) / 2 - 210px));
+    top: 50vh;
+    transform: translateY(-50%);
+    z-index: 90;
+  }
+
+  .nav-menu {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 12px;
+  }
+
+  .nav-link {
+    display: inline-block;
+    padding: 1px 0;
+    transition: color var(--transition), transform var(--transition);
+  }
+
+  .nav-link:hover,
+  .nav-link.active {
+    transform: translateX(3px);
+  }
+
+  .sidebar-theme {
+    display: inline-flex;
+    align-items: center;
+    justify-content: flex-start;
+    gap: 8px;
+    width: 100%;
+    height: auto;
+    margin-top: 16px;
+    padding: 14px 0 0;
+    border: none;
+    border-top: 1px solid var(--border);
+    border-radius: 0;
+    font-family: var(--font-mono);
+    font-size: 12.5px;
+    color: var(--muted);
+  }
+
+  .sidebar-theme:hover {
+    color: var(--ink);
+    border-color: var(--border);
+  }
+
+  .nav-actions .theme-toggle {
+    display: none;
+  }
+}
 
 /* 4. HERO */
 .hero {

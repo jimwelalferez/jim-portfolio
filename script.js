@@ -22,8 +22,7 @@ document.addEventListener('DOMContentLoaded', function () {
 
 function initializeTheme() {
     const root = document.documentElement;
-    const toggle = document.getElementById('themeToggle');
-    const icon = toggle ? toggle.querySelector('i') : null;
+    const toggles = document.querySelectorAll('.theme-toggle');
 
     function apply(theme) {
         if (theme === 'dark') {
@@ -31,9 +30,12 @@ function initializeTheme() {
         } else {
             root.removeAttribute('data-theme');
         }
-        if (icon) {
-            icon.className = theme === 'dark' ? 'fas fa-sun' : 'fas fa-moon';
-        }
+        toggles.forEach(btn => {
+            const icon = btn.querySelector('i');
+            if (icon) {
+                icon.className = theme === 'dark' ? 'fas fa-sun' : 'fas fa-moon';
+            }
+        });
     }
 
     let saved = 'light';
@@ -42,13 +44,13 @@ function initializeTheme() {
     } catch (e) { /* storage unavailable */ }
     apply(saved);
 
-    toggle?.addEventListener('click', function () {
+    toggles.forEach(btn => btn.addEventListener('click', function () {
         const next = root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
         apply(next);
         try {
             localStorage.setItem('theme', next);
         } catch (e) { /* storage unavailable */ }
-    });
+    }));
 }
 
 // ==========================================================================
